@@ -26,12 +26,10 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 ## Next Up
 
 - Section 1.2 — `.gitignore` + default branch finalization.
-- Connect `origin` and `git push` the seed commit to `main` once GitHub credentials are available.
 
 ## Open Questions
 
-- GitHub authentication: the local repo + seed commit is done, but the remote (`origin`) and `git push` to `main` are deferred until a PAT / `gh` CLI / SSH key is available.
-- Owner name for the remote URL: `https://github.com/<owner>/agentic-portfolio` — confirm `<owner>` (GitHub username).
+- None.
 
 ## Architecture Decisions
 
@@ -41,5 +39,3 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 ## Hand-off Notes (for future session)
 
 - Local git repo initialized with default branch `main` and a seed commit containing all spec docs + README + docs/version-control.md. `.gitignore` is intentionally NOT committed yet — it belongs to Section 1.2 (next ticket).
-- Next step: add `origin` (`https://github.com/<owner>/agentic-portfolio`) and `git push -u origin main` once credentials are supplied.
-- Seed-commit status is pending the GitHub remote/push.
