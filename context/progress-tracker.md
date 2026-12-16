@@ -19,15 +19,15 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] README stub at project root.
 - [x] Git identity configured (`Jon` / `contact@jon.blue`), default branch `main`.
 - [x] Section 1.2 — Vite/TypeScript .gitignore + default branch finalization (T-002).
+- [x] Section 1.3 — PR → merge → CI workflow documentation + branch protection (T-003, merged via PR #1). Workflow rules documented in `docs/version-control.md` (PR-only, CI green = merge gate, 1 approving review by Jon, deferred email-gateway note). Branch protection on `main` enabled: required status check `ci` (placeholder — rename when §6 CI lands), 1 required approving review, enforce admins.
 
 ## In Progress
 
-- T-003 (Section 1.3) is applied on branch `t-003-workflow-doc` as PR #1 — it cannot self-merge under the new protection rules (requires 1 approving review + green `ci` check; CI pipeline doesn't exist until Phase 0 §6). Awaiting human action: either merge PR #1 with an admin/review bypass, or complete the CI ticket first.
+- None.
 
 ## Next Up
 
-- Merge PR #1 (`t-003-workflow-doc` → `main`) once the review/CI gate can be satisfied, or complete Section 1.3 branch-protection follow-ups.
-- Section 6 — CI pipeline definition (will supply the real status-check context to replace the placeholder "ci").
+- Section 6 — CI pipeline definition (will supply the real status-check context to replace the placeholder "ci" in branch protection).
 
 ## Open Questions
 
