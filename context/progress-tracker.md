@@ -10,7 +10,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Goal
 
-- Set up version control: seed the `context/` spec docs into a git repo on `main`, wire the PR → merge → CI workflow.
+- Establish repository baseline and version control configuration.
 
 ## Completed
 
@@ -18,6 +18,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] `docs/version-control.md` — PR → merge → CI flow documentation (referenced by §1.3).
 - [x] README stub at project root.
 - [x] Git identity configured (`Jon` / `contact@jon.blue`), default branch `main`.
+- [x] Section 1.2 — Vite/TypeScript .gitignore + default branch finalization (T-002).
 
 ## In Progress
 
@@ -25,7 +26,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Next Up
 
-- Section 1.2 — `.gitignore` + default branch finalization.
+- Section 1.3 (workflow documentation).
 
 ## Open Questions
 
@@ -38,4 +39,4 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Hand-off Notes (for future session)
 
-- Local git repo initialized with default branch `main` and a seed commit containing all spec docs + README + docs/version-control.md. `.gitignore` is intentionally NOT committed yet — it belongs to Section 1.2 (next ticket).
+- Local git repo initialized with default branch `main` and a seed commit containing all spec docs + README + docs/version-control.md. `.gitignore` is committed and configured.
