@@ -22,13 +22,12 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## In Progress
 
-- Section 1.3 — PR → merge → CI content-edit workflow (T-003):
-  - [x] Workflow documentation in `docs/version-control.md` (branch model, PR-only rule, CI green merge gate, review process with Jon as required approver, deferred email-gateway note) — linked from README.
-  - [ ] Branch protection on `main` via GitHub API (pending gh authentication).
+- T-003 (Section 1.3) is applied on branch `t-003-workflow-doc` as PR #1 — it cannot self-merge under the new protection rules (requires 1 approving review + green `ci` check; CI pipeline doesn't exist until Phase 0 §6). Awaiting human action: either merge PR #1 with an admin/review bypass, or complete the CI ticket first.
 
 ## Next Up
 
-- Section 1.3 — Branch protection on `main`: required status checks + Jon as required approving reviewer (T-003).
+- Merge PR #1 (`t-003-workflow-doc` → `main`) once the review/CI gate can be satisfied, or complete Section 1.3 branch-protection follow-ups.
+- Section 6 — CI pipeline definition (will supply the real status-check context to replace the placeholder "ci").
 
 ## Open Questions
 
