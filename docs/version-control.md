@@ -7,7 +7,18 @@ authentication** — the repository (and pull requests) is the only mechanism fo
 
 - `main` — the source-of-truth branch. Content on `main` is what gets deployed.
 - Contributor branches — work happens on topic branches created from `main`.
-- **Pull requests** — the only way to change content. Merging a green build promotes it to `main`.
+- **Pull requests** — the only authorized change path. Merging a green build promotes it to `main`.
+
+## Rules
+
+- **Content changes ship via pull requests only.** No direct pushes to `main` — branch
+  protection on `main` enforces this.
+- **CI green is the merge gate.** Non-green PRs do not merge; fix the branch until the
+  CI checks pass.
+- **Review:** at least one approving review is required before merge. The required
+  approving reviewer is **Jon**, enforced via branch protection on `main`.
+- **Deferred:** email-gateway wiring for the contact form lands in the build phase,
+  not as part of this workflow.
 
 ## The PR → Merge → CI Flow
 

@@ -22,11 +22,13 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## In Progress
 
-- None.
+- Section 1.3 — PR → merge → CI content-edit workflow (T-003):
+  - [x] Workflow documentation in `docs/version-control.md` (branch model, PR-only rule, CI green merge gate, review process with Jon as required approver, deferred email-gateway note) — linked from README.
+  - [ ] Branch protection on `main` via GitHub API (pending gh authentication).
 
 ## Next Up
 
-- Section 1.3 (workflow documentation).
+- Section 1.3 — Branch protection on `main`: required status checks + Jon as required approving reviewer (T-003).
 
 ## Open Questions
 
