@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+.npmrc
+coverage/
+*.log
+.editorconfig
+.DS_Store
