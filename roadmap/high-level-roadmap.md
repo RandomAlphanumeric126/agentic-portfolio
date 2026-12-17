@@ -23,9 +23,9 @@ This document is the **implementation plan** for a single-developer portfolio we
 
 | Tier | Size | Context | Role in this workflow |
 | --- | --- | --- | --- |
-| **Senior** | ~26–35B | 32–128k | Writes the specs (from this roadmap). Reserved for complex, hard-to-verify work. |
-| **Mid** | ~10–20B | 32–64k | Verifies / validates: proof-reads, runs tests, confirms green CI. Scopes subsections into tickets. |
-| **Junior** | <10B | 16–32k | Executes tickets. Fast, but needs **tight scoping**; succeeds when guard-railed by tests. |
+| **Senior Agent** | ~26–35B | 32–128k | Writes the specs (from this roadmap). Reserved for complex, hard-to-verify work. |
+| **Mid Agent** | ~10–20B | 32–64k | Verifies / validates: proof-reads, runs tests, confirms green CI. Scopes subsections into tickets. |
+| **Junior Agent** | <10B | 16–32k | Executes tickets. Fast, but needs **tight scoping**; succeeds when guard-railed by tests. |
 
 **Escalation path:** Junior executes a ticket → if it fails, the Mid takes it → if the Mid fails, it escalates to the Senior.
 
