@@ -6,22 +6,24 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Phase
 
-- Folder Scaffold & Entry Stub (T-008)
+- Baseline build verification complete (T-009)
 
 ## Current Goal
 
-- Create directory scaffold (`src/`, `tests/`, `public/`, `workers/`, `context/`) + entry stubs (`index.html` + `src/main.ts` + `src/index.css` + `src/vite-env.d.ts`) so Vite builds and TypeScript typechecks a real program.
+- Run npm run typecheck and npm run build; confirm green. Verify dist/ contains bundled main.js + index.html referencing it. Clean-room install via npm ci reproduces green. Clean dist/ after verification.
 
 ## Completed
 
-- [x] T-008 — Folder scaffold (`src/`, `tests/`, `public/`, `workers/`, `context/`) + `index.html` (Vite entry) + `main.ts` (entry stub) + `index.css` (minimal smoke test CSS) + `vite-env.d.ts` (Vite ambient types)
-- [x] `tsc --noEmit` exits 0 against the stub program
-- [x] `vite build` produces a `dist/` bundle from the entry stub, then `dist/` was removed
-- [x] `main.ts` comments register the Phase 3/5/6 seams (theme init, scroll-spy, data-driven render, contact form); no real component logic implemented
+- [x] T-008 — Folder scaffold (`src/`, `tests/`, `public/`, `workers/`, `context/`) + entry stubs (`index.html` + `main.ts` + `index.css` + `vite-env.d.ts`) so Vite builds and TypeScript typechecks a real program
+- [x] `npm run typecheck` exits 0 (tsc --noEmit against the stub, strict tsconfig)
+- [x] `npm run build` exits 0 — vite produces `dist/` bundle from entry stub
+- [x] dist/ contains bundled main.* JS + index.html referencing it
+- [x] Clean-room check: rm -rf node_modules && npm ci; re-run typecheck → green
+- [x] Cleaned dist/ after verification (git-ignored, no stray artifacts)
 
 ## In Progress
 
-- None
+- T-009 verification done — both gates green, toolchain reproducible
 
 ## Next Up
 

@@ -31,13 +31,13 @@ Do not modify: `node_modules/` (don't hand-edit), lockfiles (regenerate via `npm
 - `git`, Node.js ≥ 18, npm on PATH.
 
 ## 5. Implementation Steps — *how I build*
-- [ ] `git checkout -b feat/baseline-build-verification`.
-- [ ] `npm run typecheck` → expect exit `0` (stub + ambient types compile under strict tsconfig).
-- [ ] `npm run build` → expect exit `0` and a `dist/` folder with bundled JS + `index.html`.
-- [ ] Inspect `dist/`: confirm it contains the bundled `main.*` JS and an `index.html` that loads it.
-- [ ] Clean-room check (once): `rm -rf node_modules` then `npm ci` → expect a clean, lockfile-reproducible install; re-run `npm run typecheck` to confirm green.
-- [ ] Clean `dist/` after verification (`rm -rf dist/`).
-- [ ] Review: both gates green; toolchain reproducible. Do not commit `dist/` or `node_modules/`.
+- [x] `git checkout -b feat/baseline-build-verification`
+- [x] `npm run typecheck` → expect exit `0` (stub + ambient types compile under strict tsconfig).
+- [x] `npm run build` → expect exit `0` and a `dist/` folder with bundled JS + `index.html`.
+- [x] Inspect `dist/`: confirm it contains the bundled `main.*` JS and an `index.html` that loads it.
+- [x] Clean-room check (once): `rm -rf node_modules` then `npm ci` → expect a clean, lockfile-reproducible install; re-run `npm run typecheck` to confirm green.
+- [x] Clean `dist/` after verification (`rm -rf dist/`).
+- [x] Review: both gates green; toolchain reproducible. Do not commit `dist/` or `node_modules/`.
 
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite (Section 4 adds the smoke test). Proof is the two green gates.
@@ -57,19 +57,19 @@ Assert:      exact-value: `npm run typecheck` exit `0`; `npm run build` exit `0`
 - Clean `dist/` removed.
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `npm run typecheck` exits `0` (strict tsconfig passes against the stub).
-- [ ] AC2: `npm run build` exits `0` and produces a valid `dist/` bundle.
-- [ ] AC3: `dist/` contains the bundled entry JS + `index.html` referencing it.
-- [ ] AC4: `npm ci` reproduces a clean, green install.
+- [x] AC1: `npm run typecheck` exits `0` (strict tsconfig passes against the stub).
+- [x] AC2: `npm run build` exits `0` and produces a valid `dist/` bundle.
+- [x] AC3: `dist/` contains the bundled entry JS + `index.html` referencing it.
+- [x] AC4: `npm ci` reproduces a clean, green install.
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (`npm run typecheck` exit 0)
-- [ ] ESLint green (N/A — Section 3, later)
-- [ ] Prettier --check green (N/A — Section 3, later)
-- [ ] Vitest green (N/A — Section 4, later)
-- [ ] no invariant violated (R1–R6 — no content authored; stub renders placeholder)
-- [ ] progress-tracker.md reflects actual state (Section 2: toolchain verified green)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] tsc --noEmit green (`npm run typecheck` exit 0)
+- [x] ESLint green (N/A — Section 3, later)
+- [x] Prettier --check green (N/A — Section 3, later)
+- [x] Vitest green (N/A — Section 4, later)
+- [x] no invariant violated (R1–R6 — no content authored; stub renders placeholder)
+- [x] progress-tracker.md reflects actual state (Section 2: toolchain verified green)
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — run the two gates; do NOT fix unrelated issues "while you're here".
