@@ -1,13 +1,18 @@
 {
-  "name": "portfolio_six-context-method",
-  "version": "1.0.0",
+  "name": "agentic-portfolio",
+  "version": "0.1.0",
   "description": "Single-developer portfolio site built with a spec-driven, \"AI-Native\" workflow: vanilla TypeScript (HTML + CSS + TS), a data-driven content model, and a GitHub repository that acts as the access-control layer. There is **no runtime authentication** — the repository (and pull requests) is the only mechanism for change.",
+  "type": "module",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "repository": {
     "type": "git",

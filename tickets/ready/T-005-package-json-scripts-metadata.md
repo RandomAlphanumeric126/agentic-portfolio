@@ -59,23 +59,23 @@ Assert:      exact-value: `name` == `agentic-portfolio`; `type` == `module`; `sc
 - Preserve R2 (CI gate) + R6 (content data-driven — N/A here, no content).
 
 ## 8. Deliverables — *what I produce*
-- A clean, valid `package.json` with name, `type`, and the five scripts.
-- A committed `package-lock.json` (if regenerated).
+- [x] A clean, valid `package.json` with name, `type`, and the five scripts.
+- [x] A committed `package-lock.json` (regenerated via `npm install`).
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `package.json` name == `agentic-portfolio`, `type` == `module`, version present.
-- [ ] AC2: `scripts.build` == `tsc && vite build`; `scripts.typecheck` == `tsc --noEmit`.
-- [ ] AC3: `devDependencies` still pins `vite@~5.4.0` + `typescript@~5.4.0`.
-- [ ] AC4: `package.json` is valid JSON (passes `node -e` parse test).
+- [x] AC1: `package.json` name == `agentic-portfolio`, `type` == `module`, version present.
+- [x] AC2: `scripts.build` == `tsc && vite build`; `scripts.typecheck` == `tsc --noEmit`.
+- [x] AC3: `devDependencies` still pins `vite@~5.4.0` + `typescript@~5.4.0`.
+- [x] AC4: `package.json` is valid JSON (passes `node -e` parse test).
 
 ## 10. Definition of Done — *the overall green gate*
 - [ ] tsc --noEmit green (N/A — no TS source yet; config lands in T-006)
 - [ ] ESLint green (N/A — Section 3)
 - [ ] Prettier --check green (N/A — Section 3)
 - [ ] Vitest green (N/A — Section 4)
-- [ ] no invariant violated (R1–R6)
-- [ ] progress-tracker.md reflects actual state (Section 2: package.json scripts + metadata)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] no invariant violated (R1–R6)
+- [x] progress-tracker.md reflects actual state (Section 2: package.json scripts + metadata)
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — no config files (tsconfig/vite.config/tsconfig), no entry stub (T-006/008).

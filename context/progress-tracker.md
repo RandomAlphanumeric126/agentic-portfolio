@@ -24,6 +24,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 ## In Progress
 
 - Section 2 — build toolchain install (V-004..010): `package.json` created with `devDependencies` `vite@~5.4.0`, `typescript@~5.4.0`; `package-lock.json` generated; `tsc --version` → 5.4.5, `vite --version` → v5.4.21; feature branch `feat/build-toolchain`.
+- T-005 — `package.json` scripts + metadata (Ph 0, Section 2): name `agentic-portfolio`, `type: module`, `version: 0.1.0`; scripts `build` (`tsc && vite build`), `typecheck` (`tsc --noEmit`), `dev` (`vite`), `preview` (`vite preview`), `test` (`vitest run`); lockfile regenerated. Feature branch `feat/package-json-scripts`.
 
 ## Next Up
 
