@@ -23,7 +23,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## In Progress
 
-- None.
+- Section 2 — build toolchain install (V-004..010): `package.json` created with `devDependencies` `vite@~5.4.0`, `typescript@~5.4.0`; `package-lock.json` generated; `tsc --version` → 5.4.5, `vite --version` → v5.4.21; feature branch `feat/build-toolchain`.
 
 ## Next Up
 

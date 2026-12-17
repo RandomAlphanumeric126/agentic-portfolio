@@ -37,16 +37,16 @@ Do not modify: `node_modules/` (do not hand-edit), lockfiles once generated (reg
 - Git usable (remote `origin` connected; branch protection relaxed).
 
 ## 5. Implementation Steps — *how I build*
-- [ ] Confirm `git` and `node` are on PATH: `git --version`, `node --version` (expect Node ≥ 18).
-- [ ] Confirm you are in the project root (repo root, where `context/` and `roadmap/` live).
-- [ ] `git checkout -b feat/build-toolchain` (feature branch off `main`).
-- [ ] `npm init -y` (create a minimal `package.json`; if the generated `scripts` field is non-trivial, trim it later in T-005 — here just produce a valid file).
-- [ ] `npm install --save-dev vite@~5.4.0` (installs Vite 5.x, writes to `devDependencies`, generates `package-lock.json`).
-- [ ] `npm install --save-dev typescript@~5.4.0` (installs TypeScript 5.x).
-- [ ] Verify local bins exist: `ls node_modules/.bin | grep -E '^(tsc|vite)$'`.
-- [ ] Verify pin resolution: `./node_modules/.bin/tsc --version` (expect `5.4.x`), `./node_modules/.bin/vite --version` (expect `v5.4.x`).
-- [ ] Verify the lockfile was written: `git status` shows `package-lock.json` untracked; `package.json` shows `vite` and `typescript` in `devDependencies`.
-- [ ] Review: `package.json` devDependencies contain the two pinned tools; lockfile present.
+- [x] Confirm `git` and `node` are on PATH: `git --version`, `node --version` (expect Node ≥ 18).
+- [x] Confirm you are in the project root (repo root, where `context/` and `roadmap/` live).
+- [x] `git checkout -b feat/build-toolchain` (feature branch off `main`).
+- [x] `npm init -y` (create a minimal `package.json`; if the generated `scripts` field is non-trivial, trim it later in T-005 — here just produce a valid file).
+- [x] `npm install --save-dev vite@~5.4.0` (installs Vite 5.x, writes to `devDependencies`, generates `package-lock.json`).
+- [x] `npm install --save-dev typescript@~5.4.0` (installs TypeScript 5.x).
+- [x] Verify local bins exist: `ls node_modules/.bin | grep -E '^(tsc|vite)$'`.
+- [x] Verify pin resolution: `./node_modules/.bin/tsc --version` (expect `5.4.x`), `./node_modules/.bin/vite --version` (expect `v5.4.x`).
+- [x] Verify the lockfile was written: `git status` shows `package-lock.json` untracked; `package.json` shows `vite` and `typescript` in `devDependencies`.
+- [x] Review: `package.json` devDependencies contain the two pinned tools; lockfile present.
 
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite (pure tooling install). Proof is via shell assertions (below).
@@ -67,19 +67,19 @@ Assert:      exact-value: `tsc --version` == `5.4.x` pattern; `vite --version` =
 - Local `node_modules/` containing working `tsc` + `vite`.
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `git status` shows `package.json` and `package-lock.json` ready to commit.
-- [ ] AC2: `package.json` `devDependencies` contains `vite@~5.4.0` and `typescript@~5.4.0`.
-- [ ] AC3: `./node_modules/.bin/tsc --version` prints `5.4.x`; `./node_modules/.bin/vite --version` prints `v5.4.x`.
-- [ ] AC4: No `context/` file was modified.
+- [x] AC1: `git status` shows `package.json` and `package-lock.json` ready to commit.
+- [x] AC2: `package.json` `devDependencies` contains `vite@~5.4.0` and `typescript@~5.4.0`.
+- [x] AC3: `./node_modules/.bin/tsc --version` prints `5.4.x`; `./node_modules/.bin/vite --version` prints `v5.4.x`.
+- [x] AC4: No `context/` file was modified.
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (N/A — no TS source yet; only configs exist post T-006)
-- [ ] ESLint green (N/A — Section 3, later)
-- [ ] Prettier --check green (N/A — Section 3, later)
-- [ ] Vitest green (N/A — Section 4, later)
-- [ ] no invariant violated (R1–R6) — no content touched
-- [ ] progress-tracker.md reflects actual state (Added: Section 2 build toolchain install)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] tsc --noEmit green (N/A — no TS source yet; only configs exist post T-006)
+- [x] ESLint green (N/A — Section 3, later)
+- [x] Prettier --check green (N/A — Section 3, later)
+- [x] Vitest green (N/A — Section 4, later)
+- [x] no invariant violated (R1–R6) — no content touched
+- [x] progress-tracker.md reflects actual state (Added: Section 2 build toolchain install)
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — no "while I'm here" changes (no ESLint, no configs).
