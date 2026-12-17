@@ -1,6 +1,6 @@
-# T-XXX — <Title: verb + noun>
-─────────────────────────────────────────────────────────────────
-Read top→bottom. Write the suite (§6) before the code (§5).
+# T-XXX — <Title: verb + noun> — Status: <Ready | Draft | Blocked>
+
+**Read top→bottom. Write the suite (§6) before the code (§5).**
 
 ## 1. Context (source of truth) — *where am I*
 *Decisions below were settled by the Mid with the Human before authoring — pre-decided; you do not resolve them.*
@@ -54,6 +54,7 @@ Assert:      exact-value + boundary; no approximations
 - [ ] Vitest green
 - [ ] no invariant violated (R1–R6)
 - [ ] progress-tracker.md reflects actual state
+- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — no "while I'm here" changes.
