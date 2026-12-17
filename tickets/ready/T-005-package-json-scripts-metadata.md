@@ -36,14 +36,14 @@ Do not modify: `node_modules/` (do not hand-edit), lockfiles (regenerate via `np
 - `git` CLI available on PATH; Node.js ≥ 18; npm available.
 
 ## 5. Implementation Steps — *how I build*
-- [ ] `git checkout -b feat/package-json-scripts`.
-- [ ] Open `package.json`; set: `"name": "agentic-portfolio"`, `"version": "0.1.0"`, `"type": "module"`.
-- [ ] Set `scripts` to the exact set above (`build`, `typecheck`, `dev`, `preview`, `test`).
-- [ ] Confirm `devDependencies` still lists `vite@~5.4.0` and `typescript@~5.4.0` (from T-004).
-- [ ] Validate the JSON parses: `node -e "console.log(require('./package.json').name)"` → expect `agentic-portfolio`.
-- [ ] Smoke-test that scripts resolve: `./node_modules/.bin/vite --version` still prints `v5.4.x` (tools still wired).
-- [ ] Review: `package.json` is valid JSON, scripts point to the right commands, no extra deps added.
-- [ ] Do **not** yet run `tsc`/`vite build` (no entry source — that is T-008). Verify structure, not a full build.
+- [x] `git checkout -b feat/package-json-scripts`.
+- [x] Open `package.json`; set: `"name": "agentic-portfolio"`, `"version": "0.1.0"`, `"type": "module"`.
+- [x] Set `scripts` to the exact set above (`build`, `typecheck`, `dev`, `preview`, `test`).
+- [x] Confirm `devDependencies` still lists `vite@~5.4.0` and `typescript@~5.4.0` (from T-004).
+- [x] Validate the JSON parses: `node -e "console.log(require('./package.json').name)"` → expect `agentic-portfolio`.
+- [x] Smoke-test that scripts resolve: `./node_modules/.bin/vite --version` still prints `v5.4.x` (tools still wired).
+- [x] Review: `package.json` is valid JSON, scripts point to the right commands, no extra deps added.
+- [x] Do **not** yet run `tsc`/`vite build` (no entry source — that is T-008). Verify structure, not a full build.
 
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite (metadata authoring). Proof is shell assertions.
