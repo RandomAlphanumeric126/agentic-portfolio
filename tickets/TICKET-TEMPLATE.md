@@ -33,9 +33,9 @@ Do not modify:<protected files, unless told>
 - [ ] verify ...
 
 ## 6. Tests — *how I prove it*
-Suites:      <which pure-logic suites; red → green>
-Layout:      tests/<component>/<name>.spec.ts
-Assert:      exact-value + boundary; no approximations
+- Suites: *<which pure-logic suites; red → green>*
+- Layout: *`tests/<component>/<name>.spec.ts`*
+- Assert: *exact-value + boundary; no approximations*
 
 ## 7. Constraints & Rules — *what governs my work*
 - <ticket-scoped imperative rules; general standards → "Per §1">
