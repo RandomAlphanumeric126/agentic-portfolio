@@ -20,6 +20,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] Git identity configured (`Jon` / `contact@jon.blue`), default branch `main`.
 - [x] Section 1.2 — Vite/TypeScript .gitignore + default branch finalization (T-002).
 - [x] Section 1.3 — PR → merge → CI workflow documentation + branch protection (T-003, merged via PR #1). Workflow rules documented in `docs/version-control.md` (PR-only, CI green = merge gate, 1 approving review by Jon, deferred email-gateway note). Branch protection on `main` enabled: required status check `ci` (placeholder — rename when §6 CI lands), 1 required approving review, enforce admins.
+- [x] T-006 — `tsconfig.json` strict baseline (Ph 0, Section 2): strict baseline with `compilerOptions` (`strict`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, `target: ES2020`, `module: ESNext`, `moduleResolution: bundler`, `esModuleInterop`, `skipLibCheck`, `forceConsistentCasingInFileNames`, `declaration: false`, `sourceMap`, `isolatedModules`, `lib`, `allowImportingTsExtensions`), `include: [src, tests]`, `exclude: [node_modules, dist]`; `tsc --showConfig` validates config. Feature branch `feat/tsconfig-json`.
 
 ## In Progress
 
@@ -28,7 +29,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Next Up
 
-- Section 6 — CI pipeline definition (will supply the real status-check context to replace the placeholder "ci" in branch protection).
+- Ticket-007: Author vite.config.ts (entry + output) (Phase 0, Section 2: Toolchain & Build Scaffolding)
 
 ## Open Questions
 

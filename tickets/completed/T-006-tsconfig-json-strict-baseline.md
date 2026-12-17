@@ -35,12 +35,12 @@ Do not modify: `node_modules/`, lockfiles (regenerate via `npm install`, don't h
 - `git`, Node.js ≥ 18, npm on PATH.
 
 ## 5. Implementation Steps — *how I build*
-- [ ] `git checkout -b feat/tsconfig-json`.
-- [ ] Create `tsconfig.json` with the exact options listed in §1 (JSON, valid, 2-space indented).
-- [ ] Validate it parses: `./node_modules/.bin/tsc --showConfig` (expect the options printed; non-empty output).
-- [ ] Confirm `tsc` picks up `strict: true`: run `./node_modules/.bin/tsc --strict --showConfig` or just trust `--showConfig` output showing `"strict": true`.
-- [ ] Sanity: with no source files yet, `./node_modules/.bin/tsc --noEmit` should exit `0` (empty program compiles clean). Do not `cd` into `src/` (doesn't exist yet).
-- [ ] Review: `tsconfig.json` is valid JSON, all strict flags present, `include`/`exclude` correct.
+- [x] `git checkout -b feat/tsconfig-json`.
+- [x] Create `tsconfig.json` with the exact options listed in §1 (JSON, valid, 2-space indented).
+- [x] Validate it parses: `./node_modules/.bin/tsc --showConfig` (expect the options printed; non-empty output).
+- [x] Confirm `tsc` picks up `strict: true`: run `./node_modules/.bin/tsc --strict --showConfig` or just trust `--showConfig` output showing `"strict": true`.
+- [x] Sanity: with no source files yet, `./node_modules/.bin/tsc --noEmit` should exit `0` (empty program compiles clean). Do not `cd` into `src/` (doesn't exist yet).
+- [x] Review: `tsconfig.json` is valid JSON, all strict flags present, `include`/`exclude` correct.
 - [ ] Do not commit yet (T-010 commits the batch). But ensure the file is staged-ready.
 
 ## 6. Tests — *how I prove it*
@@ -59,19 +59,19 @@ Assert:      exact-value: `tsc --showConfig` output contains `"strict"`, `"noUnu
 - A valid `tsconfig.json` with the strict baseline.
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `tsconfig.json` exists at repo root and is valid JSON.
-- [ ] AC2: `tsc --showConfig` output contains all strict flags + `verbatimModuleSyntax`.
-- [ ] AC3: `moduleResolution` == `bundler`; `include` contains `src` and `tests`.
-- [ ] AC4: `tsc --noEmit` exits `0` with the empty program (no source yet).
+- [x] AC1: `tsconfig.json` exists at repo root and is valid JSON.
+- [x] AC2: `tsc --showConfig` output contains all strict flags + `verbatimModuleSyntax`.
+- [x] AC3: `moduleResolution` == `bundler`; `include` contains `src` and `tests`.
+- [x] AC4: `tsc --noEmit` exits `0` with the empty program (no source yet).
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (passes with empty program; config valid)
-- [ ] ESLint green (N/A — Section 3)
-- [ ] Prettier --check green (N/A — Section 3)
-- [ ] Vitest green (N/A — Section 4)
-- [ ] no invariant violated (R1–R6)
-- [ ] progress-tracker.md reflects actual state (Section 2: tsconfig.json strict baseline)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] tsc --noEmit green (passes with empty program; config valid)
+- [x] ESLint green (N/A — Section 3)
+- [x] Prettier --check green (N/A — Section 3)
+- [x] Vitest green (N/A — Section 4)
+- [x] no invariant violated (R1–R6)
+- [x] progress-tracker.md reflects actual state (Section 2: tsconfig.json strict baseline)
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — create `tsconfig.json` only; no entry stub, no `src/` scaffolding (T-008).
