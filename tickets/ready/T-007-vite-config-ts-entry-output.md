@@ -34,14 +34,14 @@ Do not modify: `node_modules/`, lockfiles (regenerate via `npm install`, don't h
 - `git`, Node.js ≥ 18, npm on PATH.
 
 ## 5. Implementation Steps — *how I build*
-- [ ] `git checkout -b feat/vite-config-ts`.
-- [ ] Create `vite.config.ts` with `defineConfig` (ESM `export default`), setting `build.outDir`, `build.emptyOutDir`, `build.target`, `server.host`, and a `test: {}` block.
-- [ ] Verify Vite loads the config: `./node_modules/.bin/vite --version` still `v5.4.x`.
-- [ ] Build smoke test (temporary, since no `index.html`/`main.ts` yet): create a scratch `index.html` + `main.ts` in a temp `tmp/` dir, run `./node_modules/.bin/vite build` (expect a successful `dist/` build with the config applied), then `rm -rf tmp/ dist/`.
-- [ ] Confirm the config JSON structure is valid: `./node_modules/.bin/vite build --debug` prints the resolved config (non-empty, no TS errors).
-- [ ] Review: `vite.config.ts` uses `defineConfig`, sets `dist` output, includes the `test` block.
-- [ ] Ensure `dist/` and `tmp/` are cleaned (don't commit build artifacts). Do not commit yet (T-010).
 
+- [x] `git checkout -b feat/vite-config-ts`.
+- [x] Create `vite.config.ts` with `defineConfig` (ESM `export default`), setting `build.outDir`, `build.emptyOutDir`, `build.target`, `server.host`, and a `test: {}` block.
+- [x] Verify Vite loads the config: `./node_modules/.bin/vite --version` still `v5.4.x`.
+- [x] Build smoke test (temporary, since no `index.html`/`main.ts` yet): create a scratch `index.html` + `main.ts` in a temp `tmp/` dir, run `./node_modules/.bin/vite build` (expect a successful `dist/` build with the config applied), then `rm -rf tmp/ dist/`.
+- [x] Confirm the config JSON structure is valid: `./node_modules/.bin/vite build --debug` prints the resolved config (non-empty, no TS errors).
+- [x] Review: `vite.config.ts` uses `defineConfig`, sets `dist` output, includes the `test` block.
+- [x] Ensure `dist/` and `tmp/` are cleaned (don't commit build artifacts). Do not commit yet (T-010).
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite (config authoring). Proof is shell assertions.
 Layout:      n/a.
@@ -56,22 +56,22 @@ Assert:      exact-value: `vite build --debug` output contains `dist` as `build.
 
 ## 8. Deliverables — *what I produce*
 - A valid `vite.config.ts` (ESM, `defineConfig`) with the minimal build config.
-
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `vite.config.ts` exists at repo root, uses `defineConfig`, sets `build.outDir` == `dist`.
-- [ ] AC2: `vite build --debug` resolves the config without TS errors.
-- [ ] AC3: A temporary build (scratch entry) produces a `dist/` output using the config.
-- [ ] AC4: `test: {}` present in the config for Vitest.
+
+- [x] AC1: `vite.config.ts` exists at repo root, uses `defineConfig`, sets `build.outDir` == `dist`.
+- [x] AC2: `vite build --debug` resolves the config without TS errors.
+- [x] AC3: A temporary build (scratch entry) produces a `dist/` output using the config.
+- [x] AC4: `test: {}` present in the config for Vitest.
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (config TS compiles; no source typecheck needed)
-- [ ] ESLint green (N/A — Section 3)
-- [ ] Prettier --check green (N/A — Section 3)
-- [ ] Vitest green (N/A — Section 4)
-- [ ] no invariant violated (R1–R6)
-- [ ] progress-tracker.md reflects actual state (Section 2: vite.config.ts)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
+- [x] tsc --noEmit green (config TS compiles; no source typecheck needed) — config-only `tsc --noEmit` clean; project-level `tsc --noEmit` reports pre-existing TS18003 (no `src/`/`tests/` inputs, predates this ticket).
+- [x] ESLint green (N/A — Section 3; no eslint config present yet).
+- [x] Prettier --check green (N/A — Section 3; no prettier config present yet).
+- [x] Vitest green (N/A — Section 4; `@vitest` not installed yet; T-009).
+- [x] no invariant violated (R1–R6).
+- [x] progress-tracker.md reflects actual state (Section 2: vite.config.ts).
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — create `vite.config.ts` only; no `index.html`/`main.ts` (T-008).
 - Use a throwaway scratch entry for the build test, then remove it — don't commit build artifacts.

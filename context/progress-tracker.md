@@ -10,7 +10,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Goal
 
-- Establish repository baseline and version control configuration.
+- Author `vite.config.ts` (ESM `defineConfig`, entry + output) for the minimal Vite build (T-007). Branch `feat/vite-config-ts`.
 
 ## Completed
 
@@ -21,15 +21,15 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] Section 1.2 — Vite/TypeScript .gitignore + default branch finalization (T-002).
 - [x] Section 1.3 — PR → merge → CI workflow documentation + branch protection (T-003, merged via PR #1). Workflow rules documented in `docs/version-control.md` (PR-only, CI green = merge gate, 1 approving review by Jon, deferred email-gateway note). Branch protection on `main` enabled: required status check `ci` (placeholder — rename when §6 CI lands), 1 required approving review, enforce admins.
 - [x] T-006 — `tsconfig.json` strict baseline (Ph 0, Section 2): strict baseline with `compilerOptions` (`strict`, `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`, `target: ES2020`, `module: ESNext`, `moduleResolution: bundler`, `esModuleInterop`, `skipLibCheck`, `forceConsistentCasingInFileNames`, `declaration: false`, `sourceMap`, `isolatedModules`, `lib`, `allowImportingTsExtensions`), `include: [src, tests]`, `exclude: [node_modules, dist]`; `tsc --showConfig` validates config. Feature branch `feat/tsconfig-json`.
+- [x] T-007 — `vite.config.ts` authored (Ph 0, Section 2: Toolchain & Build Scaffolding): ESM `defineConfig` export; `build.outDir: 'dist'`, `build.emptyOutDir: true`, `build.target: 'es2020'`, `server.host: true`, `test: {}`. Cast to `UserConfigExport` to satisfy Vite's type (its `UserConfig` lacks `test`). Verified via `vite build --debug` (config loaded, `outDir: 'dist'`, no TS errors) and a scratch `tmp/` build producing `dist/` (then cleaned). `tsc --noEmit` clean on the config file (project-level `tsc --noEmit` still reports the pre-existing TS18003 — no `src/`/`tests/` inputs yet, predates this ticket). Feature branch `feat/vite-config-ts`.
 
 ## In Progress
 
-- Section 2 — build toolchain install (V-004..010): `package.json` created with `devDependencies` `vite@~5.4.0`, `typescript@~5.4.0`; `package-lock.json` generated; `tsc --version` → 5.4.5, `vite --version` → v5.4.21; feature branch `feat/build-toolchain`.
-- T-005 — `package.json` scripts + metadata (Ph 0, Section 2): name `agentic-portfolio`, `type: module`, `version: 0.1.0`; scripts `build` (`tsc && vite build`), `typecheck` (`tsc --noEmit`), `dev` (`vite`), `preview` (`vite preview`), `test` (`vitest run`); lockfile regenerated. Feature branch `feat/package-json-scripts`.
+- (none)
 
 ## Next Up
 
-- Ticket-007: Author vite.config.ts (entry + output) (Phase 0, Section 2: Toolchain & Build Scaffolding)
+- T-008 — Folder scaffold (`src/`, `tests/`, `public/`, `workers/`, `context/`) + `index.html`/`main.ts` entry stub.
 
 ## Open Questions
 
