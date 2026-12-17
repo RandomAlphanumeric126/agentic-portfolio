@@ -48,20 +48,19 @@ Do not modify: `node_modules/`, lockfiles (regenerate via `npm install`, don't h
 - `git`, Node.js ≥ 18, npm on PATH.
 
 ## 5. Implementation Steps — *how I build*
-- [ ] `git checkout -b feat/scaffold-folders-entries`.
-- [ ] Create directories: `mkdir -p src tests public workers context` (context/ may already exist; idempotent).
-- [ ] Create `index.html` at repo root with `<head>` (charset, viewport, `<title>`, `<link rel="stylesheet" href="/src/index.css">`) and `<body>` with `<main id="app"></main>` + `<script type="module" src="/src/main.ts">`.
-- [ ] Create `src/vite-env.d.ts` with `/// <reference types="vite/client" />`.
-- [ ] Create `src/index.css` with a minimal rule (e.g. `body { margin: 0; font-family: system-ui; }`).
-- [ ] Create `src/main.ts` with the stub above.
-- [ ] Typecheck: `./node_modules/.bin/tsc --noEmit` (expect exit 0 — the stub + ambient types compile green under the strict tsconfig).
-- [ ] Build smoke test: `./node_modules/.bin/vite build` (expect a successful `dist/` bundling `main.ts` → `index.html`, then `rm -rf dist/`).
-- [ ] Review: scaffold matches architecture.md boundaries; entry stub registers the Phase 3–6 seams in comments; no content authored.
-- [ ] Ensure `dist/` cleaned. Do not commit yet (T-010).
+- [x] `git checkout -b feat/scaffold-folders-entries`.
+- [x] Create directories: `mkdir -p src tests public workers context` (context/ may already exist; idempotent).
+- [x] Create `index.html` at repo root with `<head>` (charset, viewport, `<title>`, `<link rel="stylesheet" href="/src/index.css">`) and `<body>` with `<main id="app"></main>` + `<script type="module" src="/src/main.ts">`.
+- [x] Create `src/vite-env.d.ts` with `/// <reference types="vite/client" />`.
+- [x] Create `src/index.css` with a minimal rule (e.g. `body { margin: 0; font-family: system-ui; }`).
+- [x] Create `src/main.ts` with the stub above.
+- [x] Typecheck: `./node_modules/.bin/tsc --noEmit` (expect exit 0 — the stub + ambient types compile green under the strict tsconfig).
+- [x] Build smoke test: `./node_modules/.bin/vite build` (expect a successful `dist/` bundling `main.ts` → `index.html`, then `rm -rf dist/`).
+- [x] Review: scaffold matches architecture.md boundaries; entry stub registers the Phase 3–6 seams in comments; no content authored.
+- [x] Ensure `dist/` cleaned. Do not commit yet (T-010).
 
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite yet (Section 4 adds Vitest + smoke test in T-009). Proof is shell assertions here.
-Layout:      n/a.
 Assert:      exact-value: `tsc --noEmit` exits `0`; `vite build` produces a `dist/` bundle from `src/main.ts` + `index.html`; `src/main.ts` comment mentions all four phase seams (theme, scroll-spy, render, form).
 
 ## 7. Constraints & Rules — *what governs my work*
@@ -76,19 +75,19 @@ Assert:      exact-value: `tsc --noEmit` exits `0`; `vite build` produces a `dis
 - `index.html` (Vite entry), `src/main.ts` (entry stub), `src/index.css`, `src/vite-env.d.ts`.
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `src/main.ts`, `src/index.css`, `src/vite-env.d.ts`, `index.html` all exist.
-- [ ] AC2: `tsc --noEmit` exits `0` against the stub program.
-- [ ] AC3: `vite build` produces a `dist/` bundle from the entry stub, then `dist/` is removed.
-- [ ] AC4: `main.ts` comments register the Phase 3/5/6 seams; no real component logic implemented.
+- [x] AC1: `src/main.ts`, `src/index.css`, `src/vite-env.d.ts`, `index.html` all exist.
+- [x] AC2: `tsc --noEmit` exits `0` against the stub program.
+- [x] AC3: `vite build` produces a `dist/` bundle from the entry stub, then `dist/` is removed.
+- [x] AC4: `main.ts` comments register the Phase 3/5/6 seams; no real component logic implemented.
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (stub compiles under strict tsconfig)
-- [ ] ESLint green (N/A — Section 3)
-- [ ] Prettier --check green (N/A — Section 3)
-- [ ] Vitest green (N/A — Section 4)
-- [ ] no invariant violated (R1–R6 — no content authored; R6 stub renders placeholder)
-- [ ] progress-tracker.md reflects actual state (Section 2: scaffold + entry stub)
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] tsc --noEmit green (stub compiles under strict tsconfig)
+- [x] ESLint green (N/A — Section 3)
+- [x] Prettier --check green (N/A — Section 3)
+- [x] Vitest green (N/A — Section 4)
+- [x] no invariant violated (R1–R6 — no content authored; R6 stub renders placeholder)
+- [x] progress-tracker.md reflects actual state (Section 2: scaffold + entry stub)
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — create the scaffold + entry stub; do NOT author the site shell, components, or content.
