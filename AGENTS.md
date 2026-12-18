@@ -2,6 +2,7 @@
 
 **If you are a Senior or Mid level Agent**: Read the following files in order before implementing
 or making any architectural decision:
+
 ```markdown
 1. `context/project-overview.md` — product definition,
    goals, features, and scope
@@ -25,7 +26,9 @@ standards documented in the context files, update the
 relevant file before continuing.
 
 ## `ignore/`
+
 The files stored in the `ignore/` directory are for **humans only**.
+
 - They must never be touched, read, or altered under any circumstances.
 - They bare no relevant information or functionality for you to concern yourself with.
 - The files within `ignore/` are placed there specifically to keep them away from you.

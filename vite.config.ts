@@ -1,4 +1,4 @@
-import { defineConfig, type UserConfigExport } from 'vite'
+import { defineConfig, type UserConfigExport } from "vite";
 
 // Minimal Vite configuration for a vanilla-TS single-page build.
 // ESM config: package.json "type": "module" → export default defineConfig(...).
@@ -9,13 +9,13 @@ import { defineConfig, type UserConfigExport } from 'vite'
 export default defineConfig({
   // root defaults to '.' (project root, where index.html lives).
   build: {
-    outDir: 'dist',
+    outDir: "dist",
     emptyOutDir: true,
-    target: 'es2020',
+    target: "es2020",
   },
   server: {
     host: true,
   },
   // Required by the @vitest Vite plugin so Vitest can build on this config later.
   test: {},
-} as UserConfigExport)
+} as UserConfigExport);

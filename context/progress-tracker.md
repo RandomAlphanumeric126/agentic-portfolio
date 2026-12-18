@@ -6,11 +6,11 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Phase
 
-- Baseline build verification complete (T-009)
+- Foundations & Bootstrap — Toolchain & Build Scaffolding (T-010) + Quality Tooling (ESLint + Prettier) complete
 
 ## Current Goal
 
-- Run npm run typecheck and npm run build; confirm green. Verify dist/ contains bundled main.js + index.html referencing it. Clean-room install via npm ci reproduces green. Clean dist/ after verification.
+- Install + version-pin ESLint + Prettier; author the shared Prettier config + ESLint flat config; wire lint/format scripts; confirm `tsc --noEmit`, ESLint, `prettier --check`, and `vite build` all green; ship via PR to main.
 
 ## Completed
 
@@ -20,11 +20,27 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] dist/ contains bundled main.* JS + index.html referencing it
 - [x] Clean-room check: rm -rf node_modules && npm ci; re-run typecheck → green
 - [x] Cleaned dist/ after verification (git-ignored, no stray artifacts)
+- [x] T-010 — commit build toolchain to `main` + sync progress-tracker (Phase 0, Section 2)
+- [x] **Phase 0, Section 3 — Quality Tooling (ESLint + Prettier)**
+  - [x] Installed + version-pinned `eslint`, `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@eslint/js`, `globals`, `eslint-config-prettier`, `prettier` (devDependencies)
+  - [x] Author Prettier config (shared, whole-repo formatting authority): `.prettier.js` (ESM) + `.prettierignore`; `semi:true`, `singleQuote:true`, `trailingComma:"all"`, `printWidth:100`, `tabWidth:2`, `endOfLine:"lf"`
+  - [x] Author ESLint flat config: `eslint.config.js` (ESM) — `eslint:recommended` + `@typescript-eslint/recommended` + `eslint-config-prettier` (last, so formatting rules win); guards ESM double-instantiate; lints `.ts` + `.js` (Markdown/JSON formatted by Prettier, not linted)
+  - [x] npm scripts: `lint` (`eslint . --ext .ts,.js --max-warnings=0`), `lint:fix`, `format` (`prettier --write .`), `format:check` (`prettier --check .`)
+  - [x] Verified green end to end: `npm run typecheck` (0), `npm run lint` (0), `npm run format:check` (0), `npm run build` (0)
+  - [x] Removed stale compiled `src/main.js` + `.map` (sibling of `main.ts`, now linted/typed clean)
+  - [x] Section doc `roadmap/phase-0/section-3/section-3.md` + ticket `T-011`
 
 ## In Progress
 
-- T-009 verification done — both gates green, toolchain reproducible
+- T-011 — Quality Tooling (ESLint + Prettier) — tooling verified green locally; shipping via PR to main. Next: T-012 — Test Harness (Vitest).
 
 ## Next Up
 
-- T-010 — commit/main-sync-progress-tracker (finalize commit)
+- T-012 — Test Harness (Vitest) + smoke test proving the runner works end to end
+- T-013 — Cloudflare Deployment Wiring (Section 5)
+- T-014 — CI Green-Gate (GitHub Actions) — run `tsc`, ESLint, Prettier, Vitest on every `main` push
+
+## Open Questions
+
+- Section 3.1: Markdown/JSON formatting handled by Prettier; whether ESLint should also lint Markdown/JSON later is deferred to Section 6 (CI) or an optional editor-integration follow-up.
+- Section 3.3: once the CI pipeline lands, the placeholder status-check context from Section 1.3 becomes the real job name — keep them consistent.

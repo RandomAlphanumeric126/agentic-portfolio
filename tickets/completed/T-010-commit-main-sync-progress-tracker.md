@@ -2,20 +2,25 @@
 
 **Read top→bottom. Write the suite (§6) before the code (§5).**
 
-## 1. Context (source of truth) — *where am I*
-*Decisions below were settled by the Mid with the Human before authoring — pre-decided; you do not resolve them.*
-Why:         Sections 2.1–2.6 produced a fully green toolchain (Vite + TS installed/pinned, `package.json` + `tsconfig.json` + `vite.config.ts` authored, scaffold + entry stub, `tsc` + `vite build` green) on a feature branch. This ticket ships it to `main` and keeps `progress-tracker.md` accurate so a fresh agent can resume unguided (continuity invariant). Governed by: `docs/version-control.md` (PR → merge → CI flow; content edits ship via PR), `roadmap/high-level-roadmap.md` Section 2 ("the verified, deployable starting line"), `context/progress-tracker.md` ("Update this file after every meaningful implementation change").
-State now:   All Section 2 work complete on a `feat/*` branch. `git` usable; remote `https://github.com/RandomAlphanumeric126/agentic-portfolio`. **Branch protection is RELAXED until P0/S6 (CI Green-Gate)** so this ticket *can* merge to `main`. `context/progress-tracker.md` still lists Section 1 as done; Section 2 not yet recorded.
-Files:       `context/progress-tracker.md` (edit; keep accurate — this is the continuity state), `package.json`/`package-lock.json`/`tsconfig.json`/`vite.config.ts`/`index.html`/`src/main.ts` (all on the feature branch to be committed). `dist/` git-ignored (do not commit).
-Decisions:   - Ship Section 2 to `main` via a single PR (PR-only rule; no direct push).
-  - Because branch protection is relaxed (until P0/S6), the PR can merge directly to `main` once CI is green.
-  - `progress-tracker.md` records Section 2 as done and moves "Next Up" to Section 3 (ESLint + Prettier) — the next Phase 0 section.
+## 1. Context (source of truth) — _where am I_
 
-## 2. Goal — *where am I going*
+_Decisions below were settled by the Mid with the Human before authoring — pre-decided; you do not resolve them._
+Why: Sections 2.1–2.6 produced a fully green toolchain (Vite + TS installed/pinned, `package.json` + `tsconfig.json` + `vite.config.ts` authored, scaffold + entry stub, `tsc` + `vite build` green) on a feature branch. This ticket ships it to `main` and keeps `progress-tracker.md` accurate so a fresh agent can resume unguided (continuity invariant). Governed by: `docs/version-control.md` (PR → merge → CI flow; content edits ship via PR), `roadmap/high-level-roadmap.md` Section 2 ("the verified, deployable starting line"), `context/progress-tracker.md` ("Update this file after every meaningful implementation change").
+State now: All Section 2 work complete on a `feat/*` branch. `git` usable; remote `https://github.com/RandomAlphanumeric126/agentic-portfolio`. **Branch protection is RELAXED until P0/S6 (CI Green-Gate)** so this ticket _can_ merge to `main`. `context/progress-tracker.md` still lists Section 1 as done; Section 2 not yet recorded.
+Files: `context/progress-tracker.md` (edit; keep accurate — this is the continuity state), `package.json`/`package-lock.json`/`tsconfig.json`/`vite.config.ts`/`index.html`/`src/main.ts` (all on the feature branch to be committed). `dist/` git-ignored (do not commit).
+Decisions: - Ship Section 2 to `main` via a single PR (PR-only rule; no direct push).
+
+- Because branch protection is relaxed (until P0/S6), the PR can merge directly to `main` once CI is green.
+- `progress-tracker.md` records Section 2 as done and moves "Next Up" to Section 3 (ESLint + Prettier) — the next Phase 0 section.
+
+## 2. Goal — _where am I going_
+
 Create a PR from the Section 2 feature branch, merge it to `main` once CI is green, update `progress-tracker.md` to reflect the built state, and confirm the `main` branch holds the full build toolchain.
 
-## 3. Scope & Boundaries — *my territory*
+## 3. Scope & Boundaries — _my territory_
+
 In scope:
+
 - `git add` the Section 2 files (excluding `dist/`, `node_modules/` per `.gitignore`).
 - Create + push a PR (`feat/build-toolchain`) to `main`.
 - Verify CI runs (placeholder CI = nothing yet; Section 6 defines the real gate) and merge.
@@ -23,14 +28,16 @@ In scope:
 - Do NOT modify `context/` prose docs (architecture, code-standards, ui-context, project-overview, ai-workflow) — only `progress-tracker.md`.
 - Do NOT add the CI pipeline (Section 6).
 - Do NOT touch Cloudflare (Section 5).
-Do not modify: `node_modules/`, lockfiles (commit them; don't hand-edit), `main` directly (use a PR).
+  Do not modify: `node_modules/`, lockfiles (commit them; don't hand-edit), `main` directly (use a PR).
 
-## 4. Dependencies — *what I need first*
+## 4. Dependencies — _what I need first_
+
 - T-004..T-009 have run (toolchain installed, configs authored, scaffold built, green).
 - Git usable; remote `origin` = `https://github.com/RandomAlphanumeric126/agentic-portfolio`; branch protection relaxed.
 - `git identity` set: `Jon` / `contact@jon.blue` (T-002).
 
-## 5. Implementation Steps — *how I build*
+## 5. Implementation Steps — _how I build_
+
 - [x] On the Section 2 feature branch: `git add -A` (stage `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/`, but NOT `dist/`/`node_modules/`).
 - [x] `git status` — confirm the right files staged, `dist/`/`node_modules/` untracked/ignored.
 - [x] `git commit -m "feat: build toolchain — Vite + TypeScript install, tsconfig, vite.config, scaffold, green build"`.
@@ -46,29 +53,34 @@ Do not modify: `node_modules/`, lockfiles (commit them; don't hand-edit), `main`
   - Open Questions = none (or note the placeholder CI status-check context from Section 1.3 to be replaced once P0/S6 lands)
 - [x] Commit the `progress-tracker.md` update (PR #2 or fold into the section-2 PR per your merge preference).
 
-## 6. Tests — *how I prove it*
-Suites:      No Vitest suite (delivery/continuity step). Proof is shell + git assertions.
-Layout:      n/a.
-Assert:      exact-value: `git log --oneline main` shows the Section 2 commits; `git show main:package.json | grep '"build"'` shows the script; `context/progress-tracker.md` lists Section 2 as Completed.
+## 6. Tests — _how I prove it_
 
-## 7. Constraints & Rules — *what governs my work*
+Suites: No Vitest suite (delivery/continuity step). Proof is shell + git assertions.
+Layout: n/a.
+Assert: exact-value: `git log --oneline main` shows the Section 2 commits; `git show main:package.json | grep '"build"'` shows the script; `context/progress-tracker.md` lists Section 2 as Completed.
+
+## 7. Constraints & Rules — _what governs my work_
+
 - Ship via PR to `main` (PR-only rule; no direct push) — even though protection is relaxed.
 - CI must be green before merge (R2). Placeholder CI exists; the real gate is Section 6.
-- Keep `progress-tracker.md` accurate to the *actual* built state (not intended).
+- Keep `progress-tracker.md` accurate to the _actual_ built state (not intended).
 - Don't touch `node_modules/`, lockfiles by hand, `context/` prose, or the CI pipeline.
 - Preserve R1–R6 (no content authored; `progress-tracker.md` sync is prose-only).
 
-## 8. Deliverables — *what I produce*
+## 8. Deliverables — _what I produce_
+
 - A merged PR shipping Section 2 build toolchain to `main`.
 - An updated `context/progress-tracker.md` recording Section 2 as complete.
 
-## 9. Acceptance Criteria — *this ticket's proof*
+## 9. Acceptance Criteria — _this ticket's proof_
+
 - [x] AC1: `main` contains `package.json` (scripts), `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `package-lock.json`.
 - [x] AC2: The Section 2 PR merged to `main` with CI green.
 - [x] AC3: `context/progress-tracker.md` reflects Section 2 as Completed and Next Up = Section 3.
 - [x] AC4: `dist/` and `node_modules/` not committed to `main`.
 
-## 10. Definition of Done — *the overall green gate*
+## 10. Definition of Done — _the overall green gate_
+
 - [x] tsc --noEmit green (main holds a green-compiling toolchain)
 - [x] ESLint green (N/A — Section 3, later)
 - [x] Prettier --check green (N/A — Section 3, later)
@@ -77,7 +89,8 @@ Assert:      exact-value: `git log --oneline main` shows the Section 2 commits; 
 - [x] progress-tracker.md reflects actual state
 - [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
-## 11. Execution Guardrails — *stay in bounds*
+## 11. Execution Guardrails — _stay in bounds_
+
 - Do only what this ticket requires — commit Section 2 + sync `progress-tracker.md`; do NOT add the CI pipeline or Cloudflare.
 - Ship via PR, not a direct push (even with relaxed protection).
 - Don't hand-edit `node_modules/` or the lockfile.
@@ -85,7 +98,7 @@ Assert:      exact-value: `git log --oneline main` shows the Section 2 commits; 
 - A change must be verifiable end to end before you move on.
 - Fix the root cause. A workaround a reviewer would reject in six months is a defect.
 - Never leave CI red. tsc, ESLint, Prettier, Vitest all green before marking Done.
-- Update progress-tracker.md to reflect *actual* state, not *intended*.
+- Update progress-tracker.md to reflect _actual_ state, not _intended_.
 - Preserve invariants R1–R6.
-- If blocked, escalate — Mid by default; the Human Dev for *unforeseen* issues.
+- If blocked, escalate — Mid by default; the Human Dev for _unforeseen_ issues.
 - New packages/deps, CI edits, or schema changes → flag, don't silently add.
