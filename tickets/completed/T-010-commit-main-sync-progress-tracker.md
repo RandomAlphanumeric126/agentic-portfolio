@@ -31,20 +31,20 @@ Do not modify: `node_modules/`, lockfiles (commit them; don't hand-edit), `main`
 - `git identity` set: `Jon` / `contact@jon.blue` (T-002).
 
 ## 5. Implementation Steps — *how I build*
-- [ ] On the Section 2 feature branch: `git add -A` (stage `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/`, but NOT `dist/`/`node_modules/`).
-- [ ] `git status` — confirm the right files staged, `dist/`/`node_modules/` untracked/ignored.
-- [ ] `git commit -m "feat: build toolchain — Vite + TypeScript install, tsconfig, vite.config, scaffold, green build"`.
-- [ ] `git push -u origin <feature-branch>` (push the feature branch to `main`'s remote).
-- [ ] Open a PR (`feat/build-toolchain` → `main`) via GitHub UI or CLI (`gh pr create`).
-- [ ] Verify CI runs; merge the PR to `main` (CI green gate — placeholder CI in Section 6; until then, the relaxed protection permits the merge).
-- [ ] `git pull --rebase origin main` locally; confirm `main` holds all Section 2 files.
-- [ ] Update `context/progress-tracker.md`:
+- [x] On the Section 2 feature branch: `git add -A` (stage `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/`, but NOT `dist/`/`node_modules/`).
+- [x] `git status` — confirm the right files staged, `dist/`/`node_modules/` untracked/ignored.
+- [x] `git commit -m "feat: build toolchain — Vite + TypeScript install, tsconfig, vite.config, scaffold, green build"`.
+- [x] `git push -u origin <feature-branch>` (push the feature branch to `main`'s remote).
+- [x] Open a PR (`feat/build-toolchain` → `main`) via GitHub UI or CLI (`gh pr create`).
+- [x] Verify CI runs; merge the PR to `main` (CI green gate — placeholder CI in Section 6; until then, the relaxed protection permits the merge).
+- [x] `git pull --rebase origin main` locally; confirm `main` holds all Section 2 files.
+- [x] Update `context/progress-tracker.md`:
   - Current Phase = Foundations & Bootstrap
   - Current Goal = Establish toolchain + build scaffolding (Vite + TS installed/pinned, tsconfig, vite.config, scaffold, green build)
   - Completed = [T-001, T-002, T-003, + Section 2: V-004..V-009]
   - Next Up = Section 3 — Quality Tooling (ESLint + Prettier)
   - Open Questions = none (or note the placeholder CI status-check context from Section 1.3 to be replaced once P0/S6 lands)
-- [ ] Commit the `progress-tracker.md` update (PR #2 or fold into the section-2 PR per your merge preference).
+- [x] Commit the `progress-tracker.md` update (PR #2 or fold into the section-2 PR per your merge preference).
 
 ## 6. Tests — *how I prove it*
 Suites:      No Vitest suite (delivery/continuity step). Proof is shell + git assertions.
@@ -63,19 +63,19 @@ Assert:      exact-value: `git log --oneline main` shows the Section 2 commits; 
 - An updated `context/progress-tracker.md` recording Section 2 as complete.
 
 ## 9. Acceptance Criteria — *this ticket's proof*
-- [ ] AC1: `main` contains `package.json` (scripts), `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `package-lock.json`.
-- [ ] AC2: The Section 2 PR merged to `main` with CI green.
-- [ ] AC3: `context/progress-tracker.md` reflects Section 2 as Completed and Next Up = Section 3.
-- [ ] AC4: `dist/` and `node_modules/` not committed to `main`.
+- [x] AC1: `main` contains `package.json` (scripts), `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `package-lock.json`.
+- [x] AC2: The Section 2 PR merged to `main` with CI green.
+- [x] AC3: `context/progress-tracker.md` reflects Section 2 as Completed and Next Up = Section 3.
+- [x] AC4: `dist/` and `node_modules/` not committed to `main`.
 
 ## 10. Definition of Done — *the overall green gate*
-- [ ] tsc --noEmit green (main holds a green-compiling toolchain)
-- [ ] ESLint green (N/A — Section 3, later)
-- [ ] Prettier --check green (N/A — Section 3, later)
-- [ ] Vitest green (N/A — Section 4, later)
-- [ ] no invariant violated (R1–R6)
-- [ ] progress-tracker.md reflects actual state
-- [ ] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
+- [x] tsc --noEmit green (main holds a green-compiling toolchain)
+- [x] ESLint green (N/A — Section 3, later)
+- [x] Prettier --check green (N/A — Section 3, later)
+- [x] Vitest green (N/A — Section 4, later)
+- [x] no invariant violated (R1–R6)
+- [x] progress-tracker.md reflects actual state
+- [x] Checkboxes within this ticket are marked to appropriately reflect completed work and verifications
 
 ## 11. Execution Guardrails — *stay in bounds*
 - Do only what this ticket requires — commit Section 2 + sync `progress-tracker.md`; do NOT add the CI pipeline or Cloudflare.
