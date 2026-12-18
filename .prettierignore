@@ -8,5 +8,10 @@ package-lock.json
 # CI coverage artifacts
 coverage/
 
+# tsc (which `includes` tests/) emits compiled JS + source maps under tests/;
+# those are build artifacts, not authored source — leave them out of Prettier's scope.
+tests/**/*.js
+tests/**/*.map
+
 # OS/editor noise
 .DS_Store
