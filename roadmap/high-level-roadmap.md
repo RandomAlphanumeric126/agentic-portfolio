@@ -59,6 +59,8 @@ Phase (chapter)        → one-line thesis
 | 5 | **HSL math + SEO content = author-defined (now)** | These are left open for the author/agent to adjust later; the roadmap defines the shape, not the exact values. |
 | 6 | **Determinism across the whole project** | Every unit of work is guard-railed by a green test suite + green CI. |
 
+> NOTE: GutHub barrs contributers from reviewing their own PRs when branch protection is enabled. Because this is a solo project with no other contributors, this means branch protection prevents merging due to the inablity to review the PR. For this reason, branch protection has been manually removed, and will not be restored.
+
 ## 4. The Roadmap (Phases 0–8)
 
 ### Phase 0 — Foundations & Bootstrap
