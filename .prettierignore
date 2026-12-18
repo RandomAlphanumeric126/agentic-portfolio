@@ -1,0 +1,12 @@
+# Build + deps output
+dist/
+node_modules/
+
+# Lockfiles are third-party internals; formatting them is out of scope.
+package-lock.json
+
+# CI coverage artifacts
+coverage/
+
+# OS/editor noise
+.DS_Store

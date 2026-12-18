@@ -30,7 +30,7 @@ developer.
 
 ## Core User Flow
 
-1. Visitor lands on the **Hero**: sees the author's name, the title *Web Developer (AI-Native)*,
+1. Visitor lands on the **Hero**: sees the author's name, the title _Web Developer (AI-Native)_,
    and a primary CTA.
 2. Clicks **View Work** → loads to **Featured projects**.
 3. Browses **project cards** — each shows a screenshot, a brief description, and tech badges.
@@ -43,6 +43,7 @@ developer.
 ## Features
 
 ### Sections & Layout
+
 - Single-page layout: Hero · About · Skills · Featured projects · Contact.
 - Sticky navigation with scroll-spy to keep the long single page navigable.
 - Project-card section is **dynamic** (CSS Grid with `auto-fill` / `minmax()`), so it re-flows
@@ -50,38 +51,46 @@ developer.
 - **Resume** reachable in ≤ 2 clicks from the sticky nav (a Resume nav item) and the Hero/Contact CTAs.
 
 ### Theming
+
 - Light / dark theme: detect system preference, persist to `localStorage`, render before first
   paint (no flash).
 - HSL-based color model so tints/shades of the background are computable from one color.
 
 ### Project Cards
+
 - Rendered from the `Project` data model, never hand-coded in markup.
 - Card shows `screenshots[0]`, a brief description, and tech-stack badges.
 - Card link logic (`liveUrl` → `repoUrl` → none) lives in render code, not in the markup.
 
 ### Contact Form
+
 - Backed by a Cloudflare Workers endpoint that parses JSON, validates, returns loading / success /
   error states as UI, and auto-generates a Subject line so submissions are recognizable in inbox.
 
 ### Responsive & Accessibility
+
 - Mobile-first CSS; keyboard-navigable interactive elements; visible focus states; proper contrast;
   descriptive alt text. Honors `prefers-reduced-motion`.
 - **A11y v1 scope:** core structure now — skip link, landmark/region roles, heading hierarchy,
   focus order. Live-region + extensive ARIA deferred to v2.
 
 ### SEO
+
 - Light SEO: meta, Open Graph, `sitemap.xml`, and `robots.txt` for fast, indexable first load.
 
 ### Resume
+
 - PDF resume reachable in ≤ 2 clicks from any point on the page (Hero / Contact buttons).
 
 ### Quality Layer
+
 - TypeScript typecheck (`tsc --noEmit`), ESLint, Prettier, and Vitest, all enforced in a green
   GitHub Actions CI on every push.
 
 ## Scope
 
 ### In Scope
+
 - Single-page layout: Hero · About · Skills · Featured projects · Contact.
 - Light/dark theme (system detection + `localStorage`, no flash before first paint).
 - Data-driven project cards (image + brief description + tech badges) with the correct link fallback.
@@ -92,6 +101,7 @@ developer.
 - Quality layer: `tsc --noEmit`, ESLint, Prettier, Vitest, GitHub Actions CI.
 
 ### Out of Scope
+
 - Blog / writing section.
 - Testimonials / social proof.
 - Full experience/timeline resume section.
@@ -119,5 +129,6 @@ developer.
 8. **Performance (v1 focus):** LCP ≤ 2.5s on 4G, with an image + JS asset budget.
 
 ## Deferred to other documents
+
 - **Content placeholders** (project links + screenshots) → to be provided; cards render
   structurally until then.

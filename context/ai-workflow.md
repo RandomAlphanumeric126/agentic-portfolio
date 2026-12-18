@@ -34,7 +34,7 @@ Do not modify the following unless explicitly instructed:
 - Generated third-party foundational and dependency files.
 - The GitHub Actions CI pipeline definitions — keep them green; edit them only with a verifiable change.
 
-> The Cloudflare Workers form endpoint and its `wrangler.toml` config are **authored by us** and are buildable/editable as a feature — they are *not* protected. Configure the contact form via the standard workflow.
+> The Cloudflare Workers form endpoint and its `wrangler.toml` config are **authored by us** and are buildable/editable as a feature — they are _not_ protected. Configure the contact form via the standard workflow.
 
 ## Keeping Docs in Sync
 

@@ -5,19 +5,19 @@ Single-developer portfolio. Establishes how code is written so the build stays g
 ## 1. General Engineering Principles
 
 - Keep modules small and single-purpose. One file = one concern (one component, one data shape, one util group).
-- Content is data; markup is the render layer. Edit content in the JSON `Project` model; never hand-write project data into HTML. *(Invariant R1 — see "Content Model" in `architecture.md` for v1 scope.)*
-- The build is always green. No file reaches `main` unless `tsc --noEmit`, ESLint, Prettier, and Vitest all pass. *(Invariant R2.)*
-- Mobile-first and accessible by default. Style the base (smallest) layout first, then scale up at breakpoints. Every interactive element is keyboard-reachable and has a visible focus state. *(Invariant R3.)*
+- Content is data; markup is the render layer. Edit content in the JSON `Project` model; never hand-write project data into HTML. _(Invariant R1 — see "Content Model" in `architecture.md` for v1 scope.)_
+- The build is always green. No file reaches `main` unless `tsc --noEmit`, ESLint, Prettier, and Vitest all pass. _(Invariant R2.)_
+- Mobile-first and accessible by default. Style the base (smallest) layout first, then scale up at breakpoints. Every interactive element is keyboard-reachable and has a visible focus state. _(Invariant R3.)_
 - Fix the root cause; don't paper over symptoms. A workaround a reviewer would reject in six months is a defect, not a feature.
 - Validate unknown input at the boundary. Treat anything crossing a system boundary (form POST, `localStorage`, external URL, `data-*`) as untrusted until validated.
-  - **data-* trust:** `data-*` set by the app (theme, scroll-spy) = trusted; `data-*` derived from content/JSON = validate before use; manual `data-*` in authored HTML = untrusted.
-- One source of truth for values: color, spacing, radius, shadow, and typography live as *tokens*; components reference tokens, not raw numbers.
+  - _*data-* trust:_* `data-*` set by the app (theme, scroll-spy) = trusted; `data-*` derived from content/JSON = validate before use; manual `data-*` in authored HTML = untrusted.
+- One source of truth for values: color, spacing, radius, shadow, and typography live as _tokens_; components reference tokens, not raw numbers.
 - Make the common case simple; push edge-case handling to named, tested helpers.
 
 ## 2. TypeScript
 
 - Strict mode on everywhere. Baseline: `strict` + `noUnusedLocals` + `noUnusedParameters` + `verbatimModuleSyntax`.
-- **`verbatimModuleSyntax`: import types via `import type`, values via `import`; never mix.** *(CI trap — `tsc --noEmit` fails if broken.)*
+- **`verbatimModuleSyntax`: import types via `import type`, values via `import`; never mix.** _(CI trap — `tsc --noEmit` fails if broken.)_
 - No `any`. If you must, use `unknown` + a type guard, or a named type with a `// why` comment.
 - Prefer `interface` for published/extendable object shapes (e.g. `Project`); use `type` for unions, intersections, and derived types.
 - Model optional fields with `?` and read them safely (guard before use). Card link resolution is `liveUrl ?? repoUrl ?? fallback`, expressed in render logic, never hard-coded.
@@ -40,12 +40,12 @@ No framework; discipline comes from the toolchain.
 ## 4. Styling
 
 - CSS custom properties are the single source of color/spacing truth. Components use tokens (`var(--bg)`, `var(--text)`), never raw hex or ad-hoc numbers.
-- **Tokens store literal values** (concrete hex or `hsl(h s l)`). Use `hsl(from …)` / `color-mix()` *only where a token must be tracked by name* (e.g. the focus ring scales the accent). Do not derive every surface/border via `hsl(from ...)`.
-- HSL color model: tokens store `hsl(h s l)` values; tints/shades are computed with `hsl(from …)` math *only for tracking relationships*. Components read `var(--token)`, never raw color values.
+- **Tokens store literal values** (concrete hex or `hsl(h s l)`). Use `hsl(from …)` / `color-mix()` _only where a token must be tracked by name_ (e.g. the focus ring scales the accent). Do not derive every surface/border via `hsl(from ...)`.
+- HSL color model: tokens store `hsl(h s l)` values; tints/shades are computed with `hsl(from …)` math _only for tracking relationships_. Components read `var(--token)`, never raw color values.
 - Mobile-first: base rules target the smallest viewport. Scale up with `min-width` media queries; never layer `max-width` overrides on a desktop-first base.
 - Consistent hit targets: interactive elements are ≥ 44×44px (Invariant R3).
 - Visible focus: every `:focus`-able element has an explicit `:focus-visible` style; never `outline: none` without a replacement.
-- Follow the radius, shadow, spacing, and transition *tokens* defined in `ui-context.md` (single shared scale), not per-component magic numbers.
+- Follow the radius, shadow, spacing, and transition _tokens_ defined in `ui-context.md` (single shared scale), not per-component magic numbers.
 - **Text-on-accent:** verify WC AA contrast (4.5:1) before finalizing; do not assume the table values pass. Adjust if blue-on-blue falls short.
 - Theme: light/dark is a token swap on `html[data-theme]`. The resolved theme is written before first paint (no FOWT flash) via a small synchronous inline script in `<head>` that reads `localStorage` (falling back to `prefers-color-scheme`) and sets `html[data-theme]` immediately; the CSS just consumes the tokens.
 - Motion is subtle and gated by `prefers-reduced-motion`.
@@ -57,10 +57,10 @@ No framework; discipline comes from the toolchain.
 - Single responsibility: the Worker accepts contact-form POSTs only. Parse and validate the body before any logic runs.
 - Contract:
   - Route: `/api/contact`.
-  - Fields: `name`, `email`, `message` (all required; `email` validated as a real address). `subject` is *generated deterministically by the Worker* so every inbound email shares one consistent subject for easy triage.
+  - Fields: `name`, `email`, `message` (all required; `email` validated as a real address). `subject` is _generated deterministically by the Worker_ so every inbound email shares one consistent subject for easy triage.
   - Response shape: `{ status: "success" | "error", message?: string, httpStatus: number }`.
 - Validate the payload: required fields present + well-formed; reject malformed JSON with `400`.
-- The page renders `loading` locally while the POST is in flight; the Worker returns `success`/`error`. The page mapper treats *anything not `success`* as a generic `error` state (a `switch` with a `default:` case). The Worker swallows uncaught exceptions into a `500` + error shape.
+- The page renders `loading` locally while the POST is in flight; the Worker returns `success`/`error`. The page mapper treats _anything not `success`_ as a generic `error` state (a `switch` with a `default:` case). The Worker swallows uncaught exceptions into a `500` + error shape.
 - **Email-gateway wiring** (destination address, SMTP/SES, secrets) is **defer to the build phase**; the contract above is what the front-end must agree with.
 
 ## 6. Data & Storage
@@ -74,7 +74,7 @@ No framework; discipline comes from the toolchain.
 
 ## 7. File & Asset Organization
 
-*Provisional structure — confirm layout against `architecture.md` before building.*
+_Provisional structure — confirm layout against `architecture.md` before building._
 
 ```
 assets/

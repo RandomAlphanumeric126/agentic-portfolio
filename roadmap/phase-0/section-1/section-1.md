@@ -1,18 +1,18 @@
 # Phase 0 — Section 1: Repository & Version Control
 
-*Context for the Mid agent. Break each subsection below into tightly-scoped tickets for Junior agents to execute. Keep the build green and respect the invariants below.*
+_Context for the Mid agent. Break each subsection below into tightly-scoped tickets for Junior agents to execute. Keep the build green and respect the invariants below._
 
 ## Section thesis
 
-Establish the GitHub repository as the single source of truth **and** the access-control layer for the project: a dedicated repo, a Vite/TypeScript-aware `.gitignore`, a sensible default branch, and a **PR → merge → CI** content-edit flow that requires *no runtime authentication*. Everything in the repo is changed via pull request; a green CI pipeline is the merge gate.
+Establish the GitHub repository as the single source of truth **and** the access-control layer for the project: a dedicated repo, a Vite/TypeScript-aware `.gitignore`, a sensible default branch, and a **PR → merge → CI** content-edit flow that requires _no runtime authentication_. Everything in the repo is changed via pull request; a green CI pipeline is the merge gate.
 
-> **Boundary note:** The Cloudflare connector / deployment lives in **Phase 0, Section 5**. The CI pipeline itself lives in **Phase 0, Section 6**. Section 1 sets up local + GitHub version control only — it *triggers* the flow that CI gates, but does not author the pipeline.
+> **Boundary note:** The Cloudflare connector / deployment lives in **Phase 0, Section 5**. The CI pipeline itself lives in **Phase 0, Section 6**. Section 1 sets up local + GitHub version control only — it _triggers_ the flow that CI gates, but does not author the pipeline.
 
 ## Key constraints (from the spec docs)
 
 - **R2 — Build always green:** No merge to `main` without a green CI (`tsc --noEmit`, ESLint, Prettier, Vitest). The flow must make CI the merge gate.
 - **Access control = the repo:** single-developer ownership; the repo (collaborators + PRs) is the only mechanism for change. No CMS, no dashboard, no session.
-- **Protected files are generated, not authored:** `node_modules/` and lockfiles (`package-lock.json` / `pnpm-lock.yaml`) are third-party internals — the `.gitignore` must **ignore `node_modules/` but *commit* lockfiles**. Do not hand-edit lockfiles.
+- **Protected files are generated, not authored:** `node_modules/` and lockfiles (`package-lock.json` / `pnpm-lock.yaml`) are third-party internals — the `.gitignore` must **ignore `node_modules/` but _commit_ lockfiles**. Do not hand-edit lockfiles.
 - **Content = data (R1):** `projects.json` is the source of truth. The `.gitignore` must not accidentally ignore `assets/`, `context/`, or the JSON that will be committed later.
 
 ---
@@ -50,6 +50,6 @@ Establish the GitHub repository as the single source of truth **and** the access
 
 - **Repo slug / visibility:** what should the repo be named, and should it be public or private? (Content deploys publicly; the repo itself is the access layer.)
 - **Default branch:** `main` or `master`?
-- **PR enforcement:** should the flow be *documented* only, or also *enforced* via GitHub branch-protection rules (e.g. require status checks / required reviews)?
+- **PR enforcement:** should the flow be _documented_ only, or also _enforced_ via GitHub branch-protection rules (e.g. require status checks / required reviews)?
 - **Git author identity:** whose `user.name` / `user.email` should own the initial commits?
 - **Collaborators:** solo maintainer for now, or add reviewers up front?
