@@ -173,7 +173,7 @@ _Thesis: ship v1 live to Pages + Workers, then sync `context/` to the built stat
 | **`context/` Spec Sync**                       | Update `progress-tracker.md`, `architecture.md`, `code-standards.md`, etc. — progress reflects the _actual_ built state.                 |
 | **Handoff Notes & Open Questions**             | Thin handoff for the next session: deferred work (email-gateway, SEO content, real assets), known gaps, v2/v3 stretch list.              |
 
-## 5. Drill-Down Convention (next step)
+## 5. Drill-Down Convention (deprecated - Agents are instructed to ignore this section)
 
 > Note to the Senior Agent: This section may be better if placed in a different area of the documentation hierarchy.
 
