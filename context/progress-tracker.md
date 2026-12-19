@@ -7,10 +7,12 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 ## Current Phase
 
 - Foundations & Bootstrap — Section 1 (Repository), Section 2 (Toolchain & Build Scaffolding), Section 3 (Quality Tooling), **Section 4 (Test Harness / Vitest)** complete, **Section 5 (Cloudflare Deployment Wiring)** built (wrangler.toml + workers/form.ts + wrangler pinned; Cloudflare connection pending user action), **Section 6 (CI Green-Gate / GitHub Actions)** built (`.github/workflows/ci.yml` + CI green verification).
+- **Phase 1 — Test Foundation & Pure-Logic Suites** — _in progress_
 
 ## Current Goal
 
-- Wire the Cloudflare deploy seam: install + version-pin `wrangler`, author `wrangler.toml` + `workers/form.ts` (buildable), set the `/api/contact` Worker route, and draft the baseline Pages config for `portfolio.jon.blue` (mirroring the home page's connector). Confirm `tsc`, ESLint, Prettier, Vitest, and `wrangler deploy --dry-run` green; ship via PR to main.
+- Phase 1: author the discipline + contract (T-101 — red→green TDD, tier model, determinism, `tests/<component>/<name>.spec.ts` layout, scope-by-verifiability) — author-only, no `src/` HSL shade math; then T-102 executes the HSL Shade Math Suite test-first. Confirm `tsc`, ESLint, Prettier, Vitest green; ship via PR to main.
+- _(Phase 0 continuation:)_ Wire the Cloudflare deploy seam: install + version-pin `wrangler`, author `wrangler.toml` + `workers/form.ts` (buildable), set the `/api/contact` Worker route, and draft the baseline Pages config for `portfolio.jon.blue` (mirroring the home page's connector). Confirm `tsc`, ESLint, Prettier, Vitest, and `wrangler deploy --dry-run` green; ship via PR to main.
 
 ## Completed
 
@@ -50,11 +52,16 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## In Progress
 
-- (none) — Section 6 (CI Green-Gate) built; next is Phase 1 (Test Foundation & Pure-Logic Suites). The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
+- [x] **T-101 — Test-First Discipline & Contract** — authored `tickets/T-101-test-first-discipline-contract.md` (all 11 sections) + synced `context/progress-tracker.md`; CI verified green over the authored state.
+- [ ] **T-102 — HSL Shade Math Suite** — next: author the first pure-logic gate test-first (red → green): surface/border lightness deltas, focus-ring `color-mix()` accent scaling, HSL conversions.
+- The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
 
 ## Next Up
 
-- T-101 — Test-First Discipline & Contract + HSL Shade Math Suite (Phase 1)
+- T-102 — HSL Shade Math Suite (Phase 1) — author the first pure-logic gate test-first (red → green).
+- Phase 3: Theme Selection Suite (authored test-first at Phase 3 start).
+- Phase 5: Link Resolution Suite (authored test-first at Phase 5 start).
+- Phase 6: Form Validation Suite (authored test-first at Phase 6 start).
 
 ## Open Questions
 
