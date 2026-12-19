@@ -1,12 +1,12 @@
 # Phase 0 — Section 5: Cloudflare Deployment Wiring
 
-_Context for the Mid agent. Connect the new repo to `portfolio.site.com` **Pages + Workers** (mirroring the home page's connector), set the Worker route at `/api/contact`, and draft a baseline `wrangler.toml`. This is the verified, deployable deployment seam between the code and Cloudflare — Pages auto-deploys the static bundle, Workers powers the `/api/contact` form endpoint._
+_Context for the Mid agent. Connect the new repo to `portfolio.jon.blue` **Pages + Workers** (mirroring the home page's connector), set the Worker route at `/api/contact`, and draft a baseline `wrangler.toml`. This is the verified, deployable deployment seam between the code and Cloudflare — Pages auto-deploys the static bundle, Workers powers the `/api/contact` form endpoint._
 
 ## Section thesis
 
-Author the Cloudflare deployment wiring that turns the build into a deployable product: a **baseline `wrangler.toml`** that names the Worker, sets the `/api/contact` route, and declares the Cloudflare Pages project for `portfolio.site.com`; a minimal **buildable `workers/form.ts`** stub that the form layer (Phase 6) will flesh out; plus the `wrangler` tooling pinned and the local build verified. Connect the repo to the same GitHub→Cloudflare connector model the home page uses.
+Author the Cloudflare deployment wiring that turns the build into a deployable product: a **baseline `wrangler.toml`** that names the Worker, sets the `/api/contact` route, and declares the Cloudflare Pages project for `portfolio.jon.blue`; a minimal **buildable `workers/form.ts`** stub that the form layer (Phase 6) will flesh out; plus the `wrangler` tooling pinned and the local build verified. Connect the repo to the same GitHub→Cloudflare connector model the home page uses.
 
-> **Boundary note:** The actual Cloudflare _connection_ — linking `repo/site` to `portfolio.site.com` on the Cloudflare dashboard / connector — is a **user-side action on the Cloudflare console** (login / API token / connector setup). This section _authors and wires the buildable config_ (`wrangler.toml`, `workers/`, `wrangler` version-pin) and verifies the build; the live connection to `portfolio.site.com` is what the deploy step (Phase 8) and the user confirm. This section does _not_ author the CI pipeline (Section 6) and does _not_ author the form logic (Phase 6).
+> **Boundary note:** The actual Cloudflare _connection_ — linking `repo/site` to `portfolio.jon.blue` on the Cloudflare dashboard / connector — is a **user-side action on the Cloudflare console** (login / API token / connector setup). This section _authors and wires the buildable config_ (`wrangler.toml`, `workers/`, `wrangler` version-pin) and verifies the build; the live connection to `portfolio.jon.blue` is what the deploy step (Phase 8) and the user confirm. This section does _not_ author the CI pipeline (Section 6) and does _not_ author the form logic (Phase 6).
 
 > **Not protected:** `wrangler.toml` and `workers/form.ts` are _authored by us_ and are buildable/editable as a feature (per `context/architecture.md` / `context/code-standards.md`). They are _not_ in the "protected files" set (which is `node_modules/`, lockfiles, and the CI pipeline).
 
@@ -40,16 +40,16 @@ npm install --save-dev wrangler@^4
 
 ## Subsection 5.2 — Baseline `wrangler.toml`
 
-**What:** Author a baseline `wrangler.toml` that names the Worker, sets the `/api/contact` route, and declares the Cloudflare Pages project for `portfolio.site.com`.
+**What:** Author a baseline `wrangler.toml` that names the Worker, sets the `/api/contact` route, and declares the Cloudflare Pages project for `portfolio.jon.blue`.
 
 - **Scope:** author `wrangler.toml` at the project root (the single source of truth for the Worker/Pages build).
-- **Why:** the config is the deploy seam — it tells Cloudflare _what_ to build (Worker + Pages) and _where_ to route (`/api/contact`) and _where_ to deploy (`portfolio.site.com`).
+- **Why:** the config is the deploy seam — it tells Cloudflare _what_ to build (Worker + Pages) and _where_ to route (`/api/contact`) and _where_ to deploy (`portfolio.jon.blue`).
 - **Config shape (baseline, buildable/editable — _not_ protected):**
   - `[project]` — name (`agentic-portfolio`), the Workers `main` module (`workers/form.ts`), `minify`, `compatibility_date`.
   - `[vars]` — build-time env vars (e.g. a `NODE_ENV` marker).
   - `[secrets]` — a documented slot for future secrets (email gateway wiring, Phase 8); _not_ filled in yet.
   - `[routes]` — the `/api/contact` route that routes inbound form POSTs to the Worker.
-  - `[pages]` — the Cloudflare Pages config: `project` = `agentic-portfolio`, the `out_dir` = `dist`, the `routes`, and the Pages route for `portfolio.site.com` (mirroring the home page's connector).
+  - `[pages]` — the Cloudflare Pages config: `project` = `agentic-portfolio`, the `out_dir` = `dist`, the `routes`, and the Pages route for `portfolio.jon.blue` (mirroring the home page's connector).
 - **Deliverable:** `wrangler deploy --dry-run` + `wrangler preview` succeed; `tsc --noEmit`, ESLint, Prettier, Vitest, build all green.
 - **Delegate / defer:** the actual Cloudflare account/zone/connector connection; email-gateway secret wiring (Phase 8).
 
@@ -81,19 +81,19 @@ zone_id = ""   # filled by the Connector / Cloudflare dashboard (see Section 5.3
 [pages]
 project = "agentic-portfolio"
 out_dir = "dist"
-# Mirrors the home page's Connector: portfolio.site.com is served by Cloudflare Pages on every main push.
+# Mirrors the home page's Connector: portfolio.jon.blue is served by Cloudflare Pages on every main push.
 routes = ["agentic-portfolio.pages.dev/*"]
 ```
 
 > **Note:** `zone_id`/`account_id` slots mirror the Connector model — the Connector (set up by the user on the Cloudflare side, Section 5.3) supplies the account/zone; the config is buildable now and finalized at deploy (Phase 8).
 
-## Subsection 5.3 — Connector model + `portfolio.site.com` connection
+## Subsection 5.3 — Connector model + `portfolio.jon.blue` connection
 
-**What:** Establish the GitHub→Cloudflare Connector model for `portfolio.site.com` (mirroring the home page's Connector), set the Worker route at `/api/contact`, and draft the baseline `wrangler.toml`.
+**What:** Establish the GitHub→Cloudflare Connector model for `portfolio.jon.blue` (mirroring the home page's Connector), set the Worker route at `/api/contact`, and draft the baseline `wrangler.toml`.
 
-- **Scope:** the _buildable_ side of the connection — `wrangler.toml` (`[pages]` for Pages auto-deploy, `[routes]` for the Worker route), the `main` module, and the `/api/contact` route. The _console_ side (linking `repo/site` to `portfolio.site.com` on the Cloudflare dashboard, the Connector) is a **user action**.
-- **Why:** `portfolio.site.com` does **not** yet have a GitHub→Cloudflare Connector (the home page's `www.site.com` does); Section 5 wires the new subdomain's connector model.
-- **Deliverable:** a `wrangler.toml` that, once the live Connector is confirmed by the user, deploys the Pages bundle to `portfolio.site.com` and routes `/api/contact` to the Worker.
+- **Scope:** the _buildable_ side of the connection — `wrangler.toml` (`[pages]` for Pages auto-deploy, `[routes]` for the Worker route), the `main` module, and the `/api/contact` route. The _console_ side (linking `repo/site` to `portfolio.jon.blue` on the Cloudflare dashboard, the Connector) is a **user action**.
+- **Why:** `portfolio.jon.blue` does **not** yet have a GitHub→Cloudflare Connector (the home page's `www.site.com` does); Section 5 wires the new subdomain's connector model.
+- **Deliverable:** a `wrangler.toml` that, once the live Connector is confirmed by the user, deploys the Pages bundle to `portfolio.jon.blue` and routes `/api/contact` to the Worker.
 - **Delegate / user action:** connecting `repo/site` to Cloudflare on the dashboard (login / API token / Connector). See Open Questions.
 
 ## Subsection 5.4 — `workers/form.ts` stub (buildable, real logic deferred to Phase 6)
@@ -161,7 +161,7 @@ function json(data: unknown): Response {
 
 ## Open Questions
 
-- **Cloudflare connection state:** `portfolio.site.com` does **not** yet have a GitHub→Cloudflare Connector; the user must link `repo/site` to Cloudflare on the dashboard (login / API token / Connector). Once confirmed, the `[routes]`/`[pages]` `zone_id`/`account_id` slots are finalized. _(Deferred to the user — verify before the live deploy in Phase 8.)_
+- **Cloudflare connection state:** `portfolio.jon.blue` does **not** yet have a GitHub→Cloudflare Connector; the user must link `repo/site` to Cloudflare on the dashboard (login / API token / Connector). Once confirmed, the `[routes]`/`[pages]` `zone_id`/`account_id` slots are finalized. _(Deferred to the user — verify before the live deploy in Phase 8.)_
 - **`compatibility_date`:** pinned to a baseline; adjust when new Worker APIs are introduced in Phase 6.
 - **Email-gateway wiring:** destination address / SMTP / SES / secrets land in the build phase (Phase 8); the `[secrets]` slot is a documented placeholder, not filled in yet.
-- **Connector mirroring:** the home page's `www.site.com` Connector model — which Cloudflare account/zone/does it use? Reuse the same account/zone for `portfolio.site.com` or a new one? (Verify against the user.)
+- **Connector mirroring:** the home page's `www.site.com` Connector model — which Cloudflare account/zone/does it use? Reuse the same account/zone for `portfolio.jon.blue` or a new one? (Verify against the user.)

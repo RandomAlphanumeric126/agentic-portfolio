@@ -4,7 +4,7 @@
 # context/code-standards.md §5 (Cloudflare Workers form endpoint). The CI pipeline
 # itself (Section 6) is the only protected config here.
 #
-# Mirrors the home page's Connector: portfolio.site.com auto-deploys on every main push.
+# Mirrors the home page's Connector: portfolio.jon.blue auto-deploys on every main push.
 
 name = "agentic-portfolio"
 main = "workers/form.ts"
@@ -25,7 +25,7 @@ NODE_ENV = "production"
 # account_id / zone_id are supplied by the Cloudflare Connector / dashboard (Section 5.3).
 routes = ["/api/contact*"]
 
-# Cloudflare Pages project: portfolio.site.com auto-deploys the static bundle on every main push.
+# Cloudflare Pages project: portfolio.jon.blue auto-deploys the static bundle on every main push.
 # Mirrors the home page's Connector model; finalized once the live connection is confirmed.
 [pages]
 project = "agentic-portfolio"

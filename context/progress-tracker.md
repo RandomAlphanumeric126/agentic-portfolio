@@ -10,7 +10,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Goal
 
-- Wire the Cloudflare deploy seam: install + version-pin `wrangler`, author `wrangler.toml` + `workers/form.ts` (buildable), set the `/api/contact` Worker route, and draft the baseline Pages config for `portfolio.site.com` (mirroring the home page's connector). Confirm `tsc`, ESLint, Prettier, Vitest, and `wrangler deploy --dry-run` green; ship via PR to main.
+- Wire the Cloudflare deploy seam: install + version-pin `wrangler`, author `wrangler.toml` + `workers/form.ts` (buildable), set the `/api/contact` Worker route, and draft the baseline Pages config for `portfolio.jon.blue` (mirroring the home page's connector). Confirm `tsc`, ESLint, Prettier, Vitest, and `wrangler deploy --dry-run` green; ship via PR to main.
 
 ## Completed
 
@@ -37,16 +37,16 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
   - [x] Section doc `roadmap/phase-0/section-4/section-4.md` + ticket `T-012`
 - [x] **Phase 0, Section 5 — Cloudflare Deployment Wiring**
 - [x] Installed + version-pinned `wrangler` (^4.176.0) as a devDependency; `npm run typecheck`/`lint`/`build`/`wrangler deploy --dry-run` green
-- [x] Author `wrangler.toml` (v4 schema): `[project]` name `agentic-portfolio` / `main = workers/form.ts` / `[vars]` NODE_ENV / string-array `routes = ["/api/contact*"]` / `[pages]` for portfolio.site.com
+- [x] Author `wrangler.toml` (v4 schema): `[project]` name `agentic-portfolio` / `main = workers/form.ts` / `[vars]` NODE_ENV / string-array `routes = ["/api/contact*"]` / `[pages]` for portfolio.jon.blue
 - [x] Author buildable `workers/form.ts` stub: `handleContact` + default export returning the `{ status, message?, httpStatus }` contract (form logic deferred to Phase 6); lint-clean
-- [x] Set the `/api/contact` Worker route; draft baseline Pages config for `portfolio.site.com` (mirroring the home page's Connector model)
+- [x] Set the `/api/contact` Worker route; draft baseline Pages config for `portfolio.jon.blue` (mirroring the home page's Connector model)
 - [x] npm scripts: `dev:worker`, `preview:worker`, `deploy:worker`, `deploy:worker-dry`
 - [x] Verified green end to end: `npm run typecheck` (0), `npm run lint` (0), `npm run format:check` (0), `npm run test` (all passed), `npm run build` (0), `npx wrangler deploy --dry-run` (green)
 - [x] Section doc `roadmap/phase-0/section-5/section-5.md` + ticket `T-013`
 
 ## In Progress
 
-- (none) — Section 5 built; next is Section 6 (CI Green-Gate). The live Cloudflare connection to `portfolio.site.com` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
+- (none) — Section 5 built; next is Section 6 (CI Green-Gate). The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
 
 ## Next Up
 
