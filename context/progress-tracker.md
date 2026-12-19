@@ -6,7 +6,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Phase
 
-- Foundations & Bootstrap — Section 1 (Repository), Section 2 (Toolchain & Build Scaffolding), Section 3 (Quality Tooling), **Section 4 (Test Harness / Vitest)** complete, **Section 5 (Cloudflare Deployment Wiring)** built (wrangler.toml + workers/form.ts + wrangler pinned; Cloudflare connection pending user action)
+- Foundations & Bootstrap — Section 1 (Repository), Section 2 (Toolchain & Build Scaffolding), Section 3 (Quality Tooling), **Section 4 (Test Harness / Vitest)** complete, **Section 5 (Cloudflare Deployment Wiring)** built (wrangler.toml + workers/form.ts + wrangler pinned; Cloudflare connection pending user action), **Section 6 (CI Green-Gate / GitHub Actions)** built (`.github/workflows/ci.yml` + CI green verification).
 
 ## Current Goal
 
@@ -39,18 +39,22 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 - [x] Installed + version-pinned `wrangler` (^4.176.0) as a devDependency; `npm run typecheck`/`lint`/`build`/`wrangler deploy --dry-run` green
 - [x] Author `wrangler.toml` (v4 schema): `[project]` name `agentic-portfolio` / `main = workers/form.ts` / `[vars]` NODE_ENV / string-array `routes = ["/api/contact*"]` / `[pages]` for portfolio.jon.blue
 - [x] Author buildable `workers/form.ts` stub: `handleContact` + default export returning the `{ status, message?, httpStatus }` contract (form logic deferred to Phase 6); lint-clean
-- [x] Set the `/api/contact` Worker route; draft baseline Pages config for `portfolio.jon.blue` (mirroring the home page's Connector model)
+- [x] Set the `/api/contact` Worker route; draft baseline Pages config for portfolio.jon.blue (mirroring the home page's Connector model)
 - [x] npm scripts: `dev:worker`, `preview:worker`, `deploy:worker`, `deploy:worker-dry`
 - [x] Verified green end to end: `npm run typecheck` (0), `npm run lint` (0), `npm run format:check` (0), `npm run test` (all passed), `npm run build` (0), `npx wrangler deploy --dry-run` (green)
 - [x] Section doc `roadmap/phase-0/section-5/section-5.md` + ticket `T-013`
+- [x] **Phase 0, Section 6 — CI Green-Gate (GitHub Actions)**
+  - [x] Author `.github/workflows/ci.yml` (single workflow; one job per check: `typecheck`, `lint`, `prettier`, `test`; Node 22 matrix; `npm ci` install + gate; `on.push` + `on.pull_request` branches `[main]`)
+  - [x] Verified green end to end: `npm ci` → `npm run typecheck` (0) → `npm run lint` (0) → `npm run format:check` (0) → `npm run test` (all passed)
+  - [x] Section doc `roadmap/phase-0/section-6/section-6.md` + ticket `T-014`
 
 ## In Progress
 
-- (none) — Section 5 built; next is Section 6 (CI Green-Gate). The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
+- (none) — Section 6 (CI Green-Gate) built; next is Phase 1 (Test Foundation & Pure-Logic Suites). The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
 
 ## Next Up
 
-- T-014 — CI Green-Gate (GitHub Actions) — run `tsc`, ESLint, Prettier, Vitest on every `main` push
+- T-101 — Test-First Discipline & Contract + HSL Shade Math Suite (Phase 1)
 
 ## Open Questions
 
