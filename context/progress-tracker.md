@@ -7,7 +7,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 ## Current Phase
 
 - Foundations & Bootstrap — Section 1 (Repository), Section 2 (Toolchain & Build Scaffolding), Section 3 (Quality Tooling), **Section 4 (Test Harness / Vitest)** complete, **Section 5 (Cloudflare Deployment Wiring)** built (wrangler.toml + workers/form.ts + wrangler pinned; Cloudflare connection pending user action), **Section 6 (CI Green-Gate / GitHub Actions)** built (`.github/workflows/ci.yml` + CI green verification).
-- **Phase 1 — Test Foundation & Pure-Logic Suites** — _in progress_
+- **Phase 1 — Test Foundation & Pure-Logic Suites** — _complete & verified green_ (T-101 test-first discipline + contract; T-102 HSL Shade Math Suite). Both subagents committed to `phase-1-subagents`; CI verified green end to end from clean (`npm ci` → `typecheck` → `lint` → `format:check` → `test`, all exit 0).
 
 ## Current Goal
 
@@ -52,13 +52,12 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## In Progress
 
-- [x] **T-101 — Test-First Discipline & Contract** — authored `tickets/T-101-test-first-discipline-contract.md` (all 11 sections) + synced `context/progress-tracker.md`; CI verified green over the authored state.
-- [ ] **T-102 — HSL Shade Math Suite** — next: author the first pure-logic gate test-first (red → green): surface/border lightness deltas, focus-ring `color-mix()` accent scaling, HSL conversions.
-- The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
+- [x] **T-101 — Test-First Discipline & Contract** — authored `tickets/T-101-test-first-discipline-contract.md` (all 11 sections) + synced `context/progress-tracker.md`; CI verified green over the authored state (`typecheck`, `lint`, `format:check`, `test` all exit 0).
+- [x] **T-102 — HSL Shade Math Suite** — authored test-first (red → green): surface/border lightness deltas (dark +3/+11; light +2/−14, light-surface reconciled at drill time), focus-ring `color-mix()` accent scaling, HSL conversions. Deliverables: `src/utils/hsl-shade-math.ts` (pure helpers + delta constants) and `tests/hsl-shade-math/hsl-shade-math.spec.ts` (21 tests, green). CI verified green over the authored state (`typecheck`, `lint`, `format:check`, `test` all exit 0; 25 tests total pass: 4 smoke + 21 HSL).
 
 ## Next Up
 
-- T-102 — HSL Shade Math Suite (Phase 1) — author the first pure-logic gate test-first (red → green).
+- **Phase 2 — Build System & SEO Shell.**
 - Phase 3: Theme Selection Suite (authored test-first at Phase 3 start).
 - Phase 5: Link Resolution Suite (authored test-first at Phase 5 start).
 - Phase 6: Form Validation Suite (authored test-first at Phase 6 start).
@@ -67,3 +66,4 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 - Section 3.1: Markdown/JSON formatting handled by Prettier; whether ESLint should also lint Markdown/JSON later is deferred to Section 6 (CI) or an optional editor-integration follow-up.
 - Section 3.3: once the CI pipeline lands, the placeholder status-check context from Section 1.3 becomes the real job name — keep them consistent.
+- The live Cloudflare connection to `portfolio.jon.blue` (login / API token / GitHub→Cloudflare Connector) remains a user action to verify before the live deploy in Phase 8.
