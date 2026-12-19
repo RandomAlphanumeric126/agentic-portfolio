@@ -43,12 +43,7 @@ const DELTA: Record<Theme, Record<Role, number>> = {
  * `[MIN_LIGHTNESS, MAX_LIGHTNESS]` range so both themes share one math and
  * never escape the valid lightness band.
  */
-export function shiftLightness(
-  _h: number,
-  _s: number,
-  l: number,
-  delta: number,
-): number {
+export function shiftLightness(_h: number, _s: number, l: number, delta: number): number {
   const clamped = Math.min(MAX_LIGHTNESS, Math.max(MIN_LIGHTNESS, l + delta));
   return clamped;
 }
