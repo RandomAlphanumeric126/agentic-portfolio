@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sitemap.xml — Phase 2 SEO crawlability (sitemap 2.0).
+
+  The site is a single-page application: the HTML shell at / is the SPA entry,
+  and the logical sections (#hero, #about, #skills, #featured, #contact) are
+  client-rendered anchors rendered by the render layer (Phase 5). The sections
+  are listed here as logical routes so crawlers can discover the page's
+  semantic structure.
+
+  lastmod:
+    NOTE — set to a static ISO date for the build. Update this value at the
+    deploy review to reflect the latest content change (e.g. after each
+    Phase 5 nav/content drop or a new project is added to projects.json).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/2.0">
+
+  <!-- SPA shell — the primary entry page; highest priority. -->
+  <url>
+    <loc>https://portfolio.jon.blue/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Logical section routes (client-rendered anchors: #hero, etc.). -->
+  <url>
+    <loc>https://portfolio.jon.blue/hero</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio.jon.blue/about</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio.jon.blue/skills</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio.jon.blue/featured</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://portfolio.jon.blue/contact</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Resume (Phase 5 nav item). -->
+  <url>
+    <loc>https://portfolio.jon.blue/resume</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+</urlset>
