@@ -57,7 +57,7 @@ Phase (chapter)        → one-line thesis
 | 1   | **Greenfield build**                              | No code exists yet; Phase 0 establishes everything from the toolchain up.                                                                                                     |
 | 2   | **Content = placeholder**                         | Real project data, screenshots, resume PDF, author copy arrive later. Phase 4 models placeholders; Phase 5 renders them; a `.placeholder` wireframe CSS class styles empties. |
 | 3   | **GitHub repo must be created**                   | It does not exist yet; Phase 0 Section 1 covers creating it + the PR→merge→CI model.                                                                                          |
-| 4   | **Cloudflare connection state**                   | `www.site.com` already has a GitHub→Cloudflare connector; `portfolio.site.com` does **not**. Phase 0 must establish the connector for the new subdomain.                      |
+| 4   | **Cloudflare connection state**                   | `www.jon.blue` already has a GitHub→Cloudflare connector; `portfolio.jon.blue` does **not**. Phase 0 must establish the connector for the new subdomain.                      |
 | 5   | **HSL math + SEO content = author-defined (now)** | These are left open for the author/agent to adjust later; the roadmap defines the shape, not the exact values.                                                                |
 | 6   | **Determinism across the whole project**          | Every unit of work is guard-railed by a green test suite + green CI.                                                                                                          |
 
@@ -67,7 +67,7 @@ Phase (chapter)        → one-line thesis
 
 ### Phase 0 — Foundations & Bootstrap
 
-_Thesis: Stand up the local toolchain, repo, Vite + Vitest runner, the `portfolio.site.com` connector, and the CI green-gate — the verified, deployable starting line._
+_Thesis: Stand up the local toolchain, repo, Vite + Vitest runner, the `portfolio.jon.blue` connector, and the CI green-gate — the verified, deployable starting line._
 
 | Section                                 | Brief description                                                                                                                                                                                                                      |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,7 +75,7 @@ _Thesis: Stand up the local toolchain, repo, Vite + Vitest runner, the `portfoli
 | **Toolchain & Build Scaffolding**       | `package.json` + scripts, `tsconfig.json` (strict baseline), `vite.config.ts` (entry + output), folder scaffold (`src/`, `tests/`, `public/`, `workers/`, `context/`). Install + version-pin tooling — _not_ the site shell (Phase 2). |
 | **Quality Tooling (ESLint + Prettier)** | ESLint (`eslint:recommended` + `@typescript-eslint/recommended` + `eslint-config-prettier`) + one shared Prettier config — the consistency/formatting authority that keeps the build green.                                            |
 | **Test Harness (Vitest)**               | Vitest runner + config, the `tests/<component>/<name>.spec.ts` layout convention, and a smoke test proving the runner works end to end.                                                                                                |
-| **Cloudflare Deployment Wiring**        | Connect the new repo to `portfolio.site.com` **Pages + Workers** (mirroring the home page's connector), set the Worker route at `/api/contact`, draft a baseline `wrangler.toml`.                                                      |
+| **Cloudflare Deployment Wiring**        | Connect the new repo to `portfolio.jon.blue` **Pages + Workers** (mirroring the home page's connector), set the Worker route at `/api/contact`, draft a baseline `wrangler.toml`.                                                      |
 | **CI Green-Gate (GitHub Actions)**      | Pipeline runs `tsc --noEmit`, ESLint, Prettier, Vitest on every `main` push; green = merge/deploy gate. The pipeline is protected — edited only with a verifiable change.                                                              |
 
 ### Phase 1 — Test Foundation & Pure-Logic Suites
@@ -168,7 +168,7 @@ _Thesis: ship v1 live to Pages + Workers, then sync `context/` to the built stat
 
 | Section                                        | Brief description                                                                                                                        |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deploy to Cloudflare Pages**                 | Push `dist/` to `portfolio.site.com`; confirm auto-deploy on the merged `main` push; verify all sections render from the data model.     |
+| **Deploy to Cloudflare Pages**                 | Push `dist/` to `portfolio.jon.blue`; confirm auto-deploy on the merged `main` push; verify all sections render from the data model.     |
 | **Deploy Cloudflare Workers (`/api/contact`)** | Deploy via `wrangler`; confirm route resolves, returns correct `httpStatus`, and the form flow works end to end against the live Worker. |
 | **`context/` Spec Sync**                       | Update `progress-tracker.md`, `architecture.md`, `code-standards.md`, etc. — progress reflects the _actual_ built state.                 |
 | **Handoff Notes & Open Questions**             | Thin handoff for the next session: deferred work (email-gateway, SEO content, real assets), known gaps, v2/v3 stretch list.              |

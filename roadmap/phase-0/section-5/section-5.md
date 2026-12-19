@@ -92,7 +92,7 @@ routes = ["agentic-portfolio.pages.dev/*"]
 **What:** Establish the GitHub→Cloudflare Connector model for `portfolio.jon.blue` (mirroring the home page's Connector), set the Worker route at `/api/contact`, and draft the baseline `wrangler.toml`.
 
 - **Scope:** the _buildable_ side of the connection — `wrangler.toml` (`[pages]` for Pages auto-deploy, `[routes]` for the Worker route), the `main` module, and the `/api/contact` route. The _console_ side (linking `repo/site` to `portfolio.jon.blue` on the Cloudflare dashboard, the Connector) is a **user action**.
-- **Why:** `portfolio.jon.blue` does **not** yet have a GitHub→Cloudflare Connector (the home page's `www.site.com` does); Section 5 wires the new subdomain's connector model.
+- **Why:** `portfolio.jon.blue` does **not** yet have a GitHub→Cloudflare Connector (the home page's `www.jon.blue` does); Section 5 wires the new subdomain's connector model.
 - **Deliverable:** a `wrangler.toml` that, once the live Connector is confirmed by the user, deploys the Pages bundle to `portfolio.jon.blue` and routes `/api/contact` to the Worker.
 - **Delegate / user action:** connecting `repo/site` to Cloudflare on the dashboard (login / API token / Connector). See Open Questions.
 
@@ -164,4 +164,4 @@ function json(data: unknown): Response {
 - **Cloudflare connection state:** `portfolio.jon.blue` does **not** yet have a GitHub→Cloudflare Connector; the user must link `repo/site` to Cloudflare on the dashboard (login / API token / Connector). Once confirmed, the `[routes]`/`[pages]` `zone_id`/`account_id` slots are finalized. _(Deferred to the user — verify before the live deploy in Phase 8.)_
 - **`compatibility_date`:** pinned to a baseline; adjust when new Worker APIs are introduced in Phase 6.
 - **Email-gateway wiring:** destination address / SMTP / SES / secrets land in the build phase (Phase 8); the `[secrets]` slot is a documented placeholder, not filled in yet.
-- **Connector mirroring:** the home page's `www.site.com` Connector model — which Cloudflare account/zone/does it use? Reuse the same account/zone for `portfolio.jon.blue` or a new one? (Verify against the user.)
+- **Connector mirroring:** the home page's `www.jon.blue` Connector model — which Cloudflare account/zone/does it use? Reuse the same account/zone for `portfolio.jon.blue` or a new one? (Verify against the user.)
