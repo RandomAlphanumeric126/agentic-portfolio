@@ -11,6 +11,7 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Goal
 
+- **Phase 2 — Build System & SEO Shell (Section 1: Semantic HTML Shell + SEO Head/Meta/OG) — _complete & verified green_ (T-103).** `index.html` transformed: semantic landmarks (header/nav/main/section/footer), accessible region roles + `#app` mount root, Google Fonts preconnect + `media="print"` async-load trick, full SEO head (viewport/description/author/canonical/favicon/OG/Twitter), FOWT comment slot for Phase 3, skip link; Phase 5 fills section bodies. Confirm `tsc`, ESLint, Prettier, Vitest green; ship via PR to main.
 - Phase 1: author the discipline + contract (T-101 — red→green TDD, tier model, determinism, `tests/<component>/<name>.spec.ts` layout, scope-by-verifiability) — author-only, no `src/` HSL shade math; then T-102 executes the HSL Shade Math Suite test-first. Confirm `tsc`, ESLint, Prettier, Vitest green; ship via PR to main.
 - _(Phase 0 continuation:)_ Wire the Cloudflare deploy seam: install + version-pin `wrangler`, author `wrangler.toml` + `workers/form.ts` (buildable), set the `/api/contact` Worker route, and draft the baseline Pages config for `portfolio.jon.blue` (mirroring the home page's connector). Confirm `tsc`, ESLint, Prettier, Vitest, and `wrangler deploy --dry-run` green; ship via PR to main.
 
