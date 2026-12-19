@@ -115,7 +115,9 @@ describe("resolveShade", () => {
   });
 
   it("clamps light border when the base is already at the low edge", () => {
-    expect(resolveShade("light", "border", { h: 60, s: 9, l: 5, a: 1 })).toEqual({
+    expect(
+      resolveShade("light", "border", { h: 60, s: 9, l: 5, a: 1 }),
+    ).toEqual({
       h: 60,
       s: 9,
       l: 0,
@@ -128,7 +130,9 @@ describe("resolveShade", () => {
 
 describe("toHslString", () => {
   it("formats a solid color with the modern hsl() syntax", () => {
-    expect(toHslString({ h: 240, s: 15, l: 11, a: 1 })).toBe("hsl(240 15% 11% / 1)");
+    expect(toHslString({ h: 240, s: 15, l: 11, a: 1 })).toBe(
+      "hsl(240 15% 11% / 1)",
+    );
   });
 
   it("omits nothing at alpha 0", () => {
@@ -136,11 +140,15 @@ describe("toHslString", () => {
   });
 
   it("formats a fractional alpha exactly", () => {
-    expect(toHslString({ h: 120, s: 100, l: 50, a: 0.5 })).toBe("hsl(120 100% 50% / 0.5)");
+    expect(toHslString({ h: 120, s: 100, l: 50, a: 0.5 })).toBe(
+      "hsl(120 100% 50% / 0.5)",
+    );
   });
 
   it("drives the dark surface token to a resolved string", () => {
-    expect(toHslString({ h: 240, s: 15, l: 11, a: 1 })).toBe("hsl(240 15% 11% / 1)");
+    expect(toHslString({ h: 240, s: 15, l: 11, a: 1 })).toBe(
+      "hsl(240 15% 11% / 1)",
+    );
   });
 });
 
