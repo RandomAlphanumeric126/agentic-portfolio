@@ -1,0 +1,33 @@
+# wrangler.toml — baseline Cloudflare deployment wiring (Phase 0, Section 5).
+#
+# Buildable/editable BY US (not "protected"): see context/architecture.md,
+# context/code-standards.md §5 (Cloudflare Workers form endpoint). The CI pipeline
+# itself (Section 6) is the only protected config here.
+#
+# Mirrors the home page's Connector: portfolio.site.com auto-deploys on every main push.
+
+name = "agentic-portfolio"
+main = "workers/form.ts"
+minify = true
+compatibility_date = "2024-10-23"
+
+# Build-time env vars.
+[vars]
+NODE_ENV = "production"
+
+# Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
+# Documented slot; values injected at build/deploy time via `wrangler secret put`.
+# e.g. EMAIL_DESTINATION, SMTP_USER, SMTP_PASSWORD, AWS_SES_REGION
+[secrets]
+
+# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
+# String-array routes form (verified valid for wrangler v4 config).
+# account_id / zone_id are supplied by the Cloudflare Connector / dashboard (Section 5.3).
+routes = ["/api/contact*"]
+
+# Cloudflare Pages project: portfolio.site.com auto-deploys the static bundle on every main push.
+# Mirrors the home page's Connector model; finalized once the live connection is confirmed.
+[pages]
+project = "agentic-portfolio"
+out_dir = "dist"
+routes = ["agentic-portfolio.pages.dev/*"]
