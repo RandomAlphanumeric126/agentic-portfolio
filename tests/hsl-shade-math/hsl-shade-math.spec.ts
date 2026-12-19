@@ -79,19 +79,39 @@ describe("resolveShade", () => {
   const lightBase = { h: 60, s: 9, l: 98, a: 1 };
 
   it("dark surface: HSL(240, 15%, 8%) → HSL(240, 15%, 11%)", () => {
-    expect(resolveShade("dark", "surface", darkBase)).toEqual({ h: 240, s: 15, l: 11, a: 1 });
+    expect(resolveShade("dark", "surface", darkBase)).toEqual({
+      h: 240,
+      s: 15,
+      l: 11,
+      a: 1,
+    });
   });
 
   it("dark border: HSL(240, 15%, 8%) → HSL(240, 15%, 19%)", () => {
-    expect(resolveShade("dark", "border", darkBase)).toEqual({ h: 240, s: 15, l: 19, a: 1 });
+    expect(resolveShade("dark", "border", darkBase)).toEqual({
+      h: 240,
+      s: 15,
+      l: 19,
+      a: 1,
+    });
   });
 
   it("light surface (reconciled +2): HSL(60, 9%, 98%) → HSL(60, 9%, 100%)", () => {
-    expect(resolveShade("light", "surface", lightBase)).toEqual({ h: 60, s: 9, l: 100, a: 1 });
+    expect(resolveShade("light", "surface", lightBase)).toEqual({
+      h: 60,
+      s: 9,
+      l: 100,
+      a: 1,
+    });
   });
 
   it("light border (reconciled −14): HSL(60, 9%, 98%) → HSL(60, 9%, 84%)", () => {
-    expect(resolveShade("light", "border", lightBase)).toEqual({ h: 60, s: 9, l: 84, a: 1 });
+    expect(resolveShade("light", "border", lightBase)).toEqual({
+      h: 60,
+      s: 9,
+      l: 84,
+      a: 1,
+    });
   });
 
   it("clamps light border when the base is already at the low edge", () => {
