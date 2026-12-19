@@ -6,11 +6,11 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
 
 ## Current Phase
 
-- Foundations & Bootstrap — Toolchain & Build Scaffolding (T-010) + Quality Tooling (ESLint + Prettier) complete
+- Foundations & Bootstrap — Section 1 (Repository), Section 2 (Toolchain & Build Scaffolding), Section 3 (Quality Tooling), **Section 4 (Test Harness / Vitest)** complete
 
 ## Current Goal
 
-- Install + version-pin ESLint + Prettier; author the shared Prettier config + ESLint flat config; wire lint/format scripts; confirm `tsc --noEmit`, ESLint, `prettier --check`, and `vite build` all green; ship via PR to main.
+- Install + version-pin Vitest; author the Vitest config; create the `tests/<component>/<name>.spec.ts` layout + a smoke test proving the runner works end to end; confirm `tsc --noEmit`, ESLint, Prettier, and Vitest all green; ship via PR to main.
 
 ## Completed
 
@@ -27,16 +27,21 @@ The progress sections below (Current Phase / Current Goal / Completed / In Progr
   - [x] Author ESLint flat config: `eslint.config.js` (ESM) — `eslint:recommended` + `@typescript-eslint/recommended` + `eslint-config-prettier` (last, so formatting rules win); guards ESM double-instantiate; lints `.ts` + `.js` (Markdown/JSON formatted by Prettier, not linted)
   - [x] npm scripts: `lint` (`eslint . --ext .ts,.js --max-warnings=0`), `lint:fix`, `format` (`prettier --write .`), `format:check` (`prettier --check .`)
   - [x] Verified green end to end: `npm run typecheck` (0), `npm run lint` (0), `npm run format:check` (0), `npm run build` (0)
-  - [x] Removed stale compiled `src/main.js` + `.map` (sibling of `main.ts`, now linted/typed clean)
   - [x] Section doc `roadmap/phase-0/section-3/section-3.md` + ticket `T-011`
+- [x] **Phase 0, Section 4 — Test Harness (Vitest)**
+  - [x] Installed + version-pinned `vitest` (^2.1.9) as a devDependency
+  - [x] Author `vitest.config.ts` (ESM): `include: ["tests/**/*.spec.ts"]`, `environment: "node"`, `coverage` (v8 provider, reports to `coverage/`)
+  - [x] Author smoke suite `tests/smoke/smoke.spec.ts` — proves the Vitest runner works end to end (red → green): assertion context, exact-value + boundary assertions
+  - [x] npm `test` script = `vitest run` (runner wired)
+  - [x] Verified green end to end: `npm run typecheck` (0), `npm run lint` (0), `npm run format:check` (0), `npm run test` (4 passed), `npm run build` (0)
+  - [x] Section doc `roadmap/phase-0/section-4/section-4.md` + ticket `T-012`
 
 ## In Progress
 
-- T-011 — Quality Tooling (ESLint + Prettier) — tooling verified green locally; shipping via PR to main. Next: T-012 — Test Harness (Vitest).
+- (none) — Section 4 shipped; next is Section 5 (Cloudflare Deployment Wiring).
 
 ## Next Up
 
-- T-012 — Test Harness (Vitest) + smoke test proving the runner works end to end
 - T-013 — Cloudflare Deployment Wiring (Section 5)
 - T-014 — CI Green-Gate (GitHub Actions) — run `tsc`, ESLint, Prettier, Vitest on every `main` push
 
