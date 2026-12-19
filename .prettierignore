@@ -15,3 +15,6 @@ tests/**/*.map
 
 # OS/editor noise
 .DS_Store
+
+# Documentation files
+*.md
