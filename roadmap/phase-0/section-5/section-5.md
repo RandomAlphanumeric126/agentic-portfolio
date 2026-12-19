@@ -129,7 +129,11 @@ export async function handleContact(req: Request): Promise<Response> {
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method !== "POST") {
-      return json({ status: "error", message: "method not allowed", httpStatus: 405 });
+      return json({
+        status: "error",
+        message: "method not allowed",
+        httpStatus: 405,
+      });
     }
     return handleContact(request);
   },
