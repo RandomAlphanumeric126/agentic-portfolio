@@ -11,5 +11,5 @@ export function resolveTheme(
   system?: Theme,
   defaultTheme: Theme = "dark",
 ): Theme {
-  return stored ?? system ?? defaultTheme,
+  return stored ?? system ?? defaultTheme
 }
