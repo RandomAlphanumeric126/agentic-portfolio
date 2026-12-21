@@ -6,10 +6,6 @@
 
 type Theme = "dark" | "light";
 
-export function resolveTheme(
-  stored?: Theme,
-  system?: Theme,
-  defaultTheme: Theme = "dark",
-): Theme {
-  return stored ?? system ?? defaultTheme
+export function resolveTheme(stored?: Theme, system?: Theme, defaultTheme: Theme = "dark"): Theme {
+  return stored ?? system ?? defaultTheme;
 }
