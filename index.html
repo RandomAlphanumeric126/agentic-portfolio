@@ -23,6 +23,15 @@
 
     <title>Jon | Web Developer (AI-Native)</title>
 
+    <script nonce="theme">
+      const key = "data-theme";
+      if (localStorage.getItem(key)) {
+        document.documentElement.setAttribute("data-theme", localStorage.getItem(key));
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    </script>
+
     <!-- FOWT: Phase 3 injects the synchronous no-theme-injection inline <script> here -->
 
     <!-- preconnect to Google Fonts (fonts loaded async via media="print" below). -->
@@ -30,8 +39,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" />
 
     <!-- Google Fonts: Inter (sans / UI) + JetBrains Mono (mono / accents).
-         Phase 3 CSS tokens: --font-sans = Inter stack; --font-mono = JetBrains Mono stack.
-         media="print" + onload swap = async load → no render-blocking paint, no FOWT flash. -->
+       Phase 3 CSS tokens: --font-sans = Inter stack; --font-mono = JetBrains Mono stack.
+       media="print" + onload swap = async load → no render-blocking paint, no FOWT flash. -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:ital@0;1&family=JetBrainsMono:wght@100..800&display=subset"
