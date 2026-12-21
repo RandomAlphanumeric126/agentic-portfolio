@@ -3,7 +3,7 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "target": "ES2020",
     "module": "ESNext",
     "moduleResolution": "bundler",
@@ -14,7 +14,7 @@
     "sourceMap": true,
     "isolatedModules": true,
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "allowImportingTsExtensions": false
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "tests"],
   "exclude": ["node_modules", "dist"]

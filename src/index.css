@@ -1,4 +1,35 @@
+/*
+ * Theme tokens — light mode.
+ */
+:root,
+:root { --mode: light; }
+
+/*
+ * Theme tokens — dark mode.
+ */
+[data-theme="dark"],
+.dark { --mode: dark; }
+
+/*
+ * Theme tokens — FOVT (full-bleed dark).
+ */
+[data-theme="fowt"] {
+  --mode: fowt;
+}
+
+/*
+ * Base resets.
+ */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; }
+
+/*
+ * Base layer.
+ */
 body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg, #fff);
+  color: var(--fg, #111);
+  min-height: 100dvh;
 }
