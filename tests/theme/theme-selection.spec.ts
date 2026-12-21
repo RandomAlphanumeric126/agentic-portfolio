@@ -1,55 +1,16 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, expect, test } from "vitest";
+import { getSelectedTheme, setSelectedTheme, isDarkTheme } from "../../src/theme/selection.ts";
 
-import type { Theme } from "../../src/utils/hsl-shade-math";
-
-// --- fixtures ----------------------------------------------------------------
-
-const storage: Record<string, string> = {};
-
-function systemTheme(): Theme {
-  return "dark";
-}
-
-function localTheme(): Theme {
-  return "light";
-}
-
-function store(theme: Theme): void {
-  storage["data-theme"] = theme;
-}
-
-function remove(): void {
-  delete storage["data-theme"];
-}
-
-function read(): Theme | undefined {
-  const v = storage["data-theme"];
-  return v as Theme | undefined;
-}
-
-const mediaQuery = {};
-
-describe("Theme selection", () => {
-  beforeEach(() => {
-    remove();
+describe("theme-selection", () => {
+  test("returns 'light' when nothing is set", () => {
+    expect(getSelectedTheme()).toBe("light");
   });
-
-  it("detects dark system preference", () => {
-    expect(mediaQuery).toBeDefined();
+  test("returns 'dark' after setting it", () => {
+    setSelectedTheme("dark");
+    expect(getSelectedTheme()).toBe("dark");
   });
-
-  it("persists and reads a light theme", () => {
-    store(localTheme());
-    expect(read()).toBe("light");
-  });
-
-  it("persists and reads a dark theme", () => {
-    store(systemTheme());
-    expect(read()).toBe("dark");
-  });
-
-  it("clears storage between test cases", () => {
-    remove();
-    expect(read()).toBeUndefined();
+  test("is false in light mode", () => {
+    setSelectedTheme("light");
+    expect(isDarkTheme()).toBe(false);
   });
 });

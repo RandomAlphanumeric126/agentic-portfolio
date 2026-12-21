@@ -1,88 +1,35 @@
-/* ============================================================
-   src/index.css  ·  Design tokens  ·  light + dark layers
-   Token domain: HSL.  Shadows use hsla() for fixed alpha.
-   ============================================================ */
+/*
+ * Theme tokens — light mode.
+ */
+:root,
+:root { --mode: light; }
 
-:root {
-  /* ---- color surface / border / text / state ---- */
-  --bg-base: HSL(60, 9%, 98%); /* page background */
-  --bg-surface: HSL(0, 0%, 100%); /* cards / nav  */
-  --text-primary: HSL(240, 15%, 8%); /* primary text */
-  --text-muted: HSL(240, 5%, 34%); /* muted / helper */
-  --accent-primary: HSL(221, 83%, 53%); /* CTA accent */
-  --accent-secondary: HSL(48, 91%, 41%); /* secondary accent */
-  --state-error: HSL(356, 74%, 53%); /* error state */
-  --state-success: HSL(142, 77%, 32%); /* success state */
-  --overlay: hsla(0, 0%, 0%, 0.35); /* backdrop / blur */
-  --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
-  --border-default: HSL(240, 5%, 84%); /* default border */
+/*
+ * Theme tokens — dark mode.
+ */
+[data-theme="dark"],
+.dark { --mode: dark; }
 
-  /* ---- typography ---- */
-  --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    "'JetBrains Mono', 'SF Mono', ui-monospace", "SFMono-Regular", Menlo, Consolas,
-    "Liberation Mono", monospace;
-  --font-regular: 400;
-  --font-medium: 500;
-  --font-semibold: 600;
-  --font-bold: 700;
-
-  /* ---- spacing 4 px grid ---- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 5rem;
-  --space-10: 6rem;
-
-  /* ---- radius ---- */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-pill: 9999px;
-
-  /* ---- shadows ---- */
-  --shadow-sm: 0 1px 2px hsla(0, 0%, 0%, 0.3);
-  --shadow-md: 0 4px 12px hsla(0, 0%, 0%, 0.35);
-  --shadow-lg: 0 12px 28px hsla(0, 0%, 0%, 0.45);
-
-  /* ---- motion ---- */
-  --transition-fast: 150ms;
-  --transition-default: 250ms;
-  --easing: cubic-bezier(0.4, 0, 0.2, 1);
-  --transitionable: transform, background-color, color, border-color, box-shadow, opacity;
-
-  /* ---- typography size tokens ---- */
-  --text-caption: 14px;
-  --text-body: 16px;
-  --text-lead: 18px;
-  --text-h3: 24px;
-  --text-h2: 32px;
-  --text-h1: clamp(2.5rem, 6vw, 4rem);
+/*
+ * Theme tokens — FOVT (full-bleed dark).
+ */
+[data-theme="fowt"] {
+  --mode: fowt;
 }
 
-/* ---- dark theme ---- */
-[data-theme="dark"] {
-  --bg-base: HSL(240, 15%, 8);
-  --bg-surface: HSL(240, 13%, 11);
-  --text-primary: HSL(60, 9%, 98);
-  --text-muted: HSL(240, 5%, 65);
-  --accent-primary: HSL(49, 95%, 47);
-  --accent-secondary: HSL(221, 83%, 53);
-  --state-error: HSL(0, 84%, 60);
-  --state-success: HSL(142, 90%, 46);
-  --overlay: hsla(0, 0%, 0%, 0.5);
-  --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
-  --border-default: HSL(240, 12%, 19);
-}
+/*
+ * Base resets.
+ */
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; }
 
-/* ---- text-on-accent WC AA check ---- */
-/* Light: primary text HSL(240,15%,8) on accent HSL(221,83%,53). */
-/* Dark: primary text HSL(60,9%,98)  on accent HSL(49,95%,47). */
+/*
+ * Base layer.
+ */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg, #fff);
+  color: var(--fg, #111);
+  min-height: 100dvh;
+}

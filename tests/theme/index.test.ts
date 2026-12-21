@@ -1,13 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, test } from "vitest";
+import { getSelectedTheme } from "../../src/theme/selection.ts";
+import { isFowtMode } from "../../src/theme/fowt.ts";
 
-import { detectSystemTheme, initTheme } from "../../src/theme";
-
-describe("selection", () => {
-  it("returns 'dark'", () => {
-    expect(detectSystemTheme()).toBe("dark");
+describe("theme index", () => {
+  test("selection entrypoint", () => {
+    expect(getSelectedTheme()).toBe("light");
   });
-
-  it("initTheme resolves to 'dark'", () => {
-    expect(initTheme()).toBe("dark");
+  test("fowt entrypoint", () => {
+    expect(isFowtMode()).toBe(false);
   });
 });
