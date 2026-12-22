@@ -1,9 +1,15 @@
 # Progress Tracker
+
 ## Current Phase
+
 Phase 4 close-out — shell + theme injection.
+
 ## Goal
+
 All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
+
 ## Completed
+
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.
 - Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts.
 - Spec imports point at .ts test-shim index files (./index.ts), not src.
@@ -16,9 +22,15 @@ All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 - vite build: 0 errors.
 - Feature branch: phase-3-subagent-model; main is origin/main. Not merged.
 - Final: checked out main; all gates verified green; feature branch left open.
+
 ## In Progress
+
 Build / vendor.
+
 ## Next Up
+
 Phase 5: final polish / release.
+
 ## Open Questions
+
 None.

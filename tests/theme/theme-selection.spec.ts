@@ -1,4 +1,4 @@
-import { getSelectedTheme } from "../theme/selection.ts";
+import { getSelectedTheme } from "../../src/theme/selection";
 import { describe, it, expect } from "vitest";
 
 describe("theme selection", () => {
