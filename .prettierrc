@@ -1,6 +1,5 @@
 {
-  "semi": true,
-  "singleQuote": false,
-  "tabWidth": 2,
-  "printWidth": 100
+  "enabled": true,
+  "fileExtensions": ["css", "scss", "html"],
+  "formatter": "prettier"
 }

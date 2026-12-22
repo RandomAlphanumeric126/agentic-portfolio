@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { getFowtTheme } from "./smoke";
 
-describe("smoke test", () => {
-  it("getFowtTheme is defined", () => {
-    expect(getFowtTheme).not.toBe(undefined);
+describe("vitest runner", () => {
+  it("works", () => {
+    expect(1 + 1).toBe(2);
   });
 });

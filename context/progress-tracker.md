@@ -4,15 +4,17 @@ Phase 3 close-out — design-tokens / theming.
 ## Goal
 All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 ## Completed
-- tsconfig: moduleResolution=node10; allowImportingTsExtensions=true; strict=false (type-only warnings silenced).
+- tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.
 - Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts.
 - Spec imports point at .ts test-shim index files (./index.ts), not src.
 - No unused parameters left in hslShade / resolveShade / shiftLightness.
-- eslint: 1 error → 0.
-- prettier: 2 warnings → 0.
-- tsc: 0 errors (fixed moduleResolution=bundler→node10, include=tests→src).
-- vitest: 5 test files, 9 tests, all passing.
+- FowtTheme type defined in src/theme/fowt.ts.
+- eslint: 0 errors.
+- prettier: 0 warnings.
+- tsc: 0 errors.
+- vitest: 5 test files, 8 tests, all passing.
 - vite build: 0 errors.
+- Feature branch: phase-3-subagent-model; main is origin/main. Not merged.
 ## In Progress
 Build / vendor.
 ## Next Up

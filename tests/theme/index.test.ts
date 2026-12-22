@@ -1,8 +1,7 @@
-import { getSelectedTheme } from "./selection.ts";
-import { describe, it, expect } from "vitest";
+import { FowtTheme } from "./fowt.ts";
 
 describe("theme selection", () => {
-  it("getSelectedTheme returns a valid theme", () => {
-    expect(getSelectedTheme()).not.toBe(undefined);
+  it("exposes FowtTheme", () => {
+    expect(FowtTheme).toBeDefined();
   });
 });

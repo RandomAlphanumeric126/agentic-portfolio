@@ -1,1 +1,3 @@
-export function getFowtTheme() { return "light"; }
+export function smokeTest(): string {
+  return "ok";
+}

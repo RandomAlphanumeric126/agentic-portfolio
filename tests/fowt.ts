@@ -1,4 +1,1 @@
-export type { FowtTheme };
-export function getFowtTheme(): FowtTheme {
-  return { name: "portfolio", role: "nav" };
-}
+import { FowtTheme } from "./index.ts";

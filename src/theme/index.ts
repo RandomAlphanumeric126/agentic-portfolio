@@ -1,3 +1,4 @@
-import { getSelectedTheme } from "./selection";
-export { getSelectedTheme };
-export type { FowtTheme } from "./fowt";
+export { FowtTheme } from "./fowt.ts";
+export * from "./fowt.ts";
+export * from "./selection.ts";
+export * from "./toggle.ts";

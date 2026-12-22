@@ -4,31 +4,34 @@
 or making any architectural decision:
 
 ```markdown
-1. `context/project-overview.md` — product definition,
+1. context/project-overview.md — product definition,
    goals, features, and scope
-2. `context/architecture.md` — system structure,
+2. context/architecture.md — system structure,
    boundaries, storage model, and invariants
-3. `context/ui-context.md` — theme, colors, typography,
+3. context/ui-context.md — theme, colors, typography,
    and component conventions
-4. `context/code-standards.md` — implementation rules
+4. context/code-standards.md — implementation rules
    and conventions
-5. `context/ai-workflow-rules.md` — development workflow,
+5. context/ai-workflow-rules.md — development workflow,
    scoping rules, and delivery approach
-6. `context/progress-tracker.md` — current phase,
+6. context/progress-tracker.md — current phase,
    completed work, open questions, and next steps
 ```
 
-Update `context/progress-tracker.md` after each
-meaningful implementation change.
+Update context/progress-tracker.md after each meaningful implementation change.
 
-If implementation changes the architecture, scope, or
-standards documented in the context files, update the
-relevant file before continuing.
+## ignore/
 
-## `ignore/`
+The files stored in the ignore/ directory are for humans only.
+Do not edit them. Do not add them. Do not read them.
 
-The files stored in the `ignore/` directory are for **humans only**.
+## Tooling
 
-- They must never be touched, read, or altered under any circumstances.
-- They bare no relevant information or functionality for you to concern yourself with.
-- The files within `ignore/` are placed there specifically to keep them away from you.
+Always run npx tsc --noEmit (TypeScript check) and npx prettier --check . (formatting) before committing.
+
+## Commit message format
+
+<type>: <short subject>
+<long optional body>
+
+Types: feat | fix | refactor | docs | style | chore | test | build

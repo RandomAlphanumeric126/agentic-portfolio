@@ -1,3 +1,3 @@
-export function getFowtTheme(): FowtTheme {
-  return { name: "portfolio", role: "nav" };
-}
+import { FowtTheme } from "./fowt.ts";
+
+export { smokeTest: FowtTheme };
