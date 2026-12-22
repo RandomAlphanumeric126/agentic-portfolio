@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "id": "agentic-portfolio",
+      "title": "Agentic Portfolio",
+      "screenshots": ["assets/screenshots/agentic-portfolio.png"],
+      "description": "A single-developer portfolio built with a spec-driven, AI-Native, vanilla-TypeScript workflow.",
+      "tech": [
+        "TypeScript",
+        "Vite",
+        "Vitest",
+        "Cloudflare Pages",
+        "Cloudflare Workers"
+      ],
+      "liveUrl": "https://portfolio.jon.blue",
+      "repoUrl": "https://github.com/RandomAlphanumeric126/agentic-portfolio"
+    },
+    {
+      "id": "some-example",
+      "title": "Example Project",
+      "screenshots": ["assets/screenshots/some-example.png"],
+      "description": "Placeholder project demonstrating the data-driven card model; real content lands in Phase 5.",
+      "tech": ["Example", "Placeholder"],
+      "liveUrl": "https://example.com",
+      "repoUrl": "https://github.com/RandomAlphanumeric126/example"
+    }
+  ]
+}
