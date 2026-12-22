@@ -78,3 +78,23 @@ export function toHslString(color: Hsl): string {
 export function focusRing(accent: Hsl, ratio: number): string {
   return `color-mix(in srgb, ${toHslString(accent)}, ${ratio}%, transparent)`;
 }
+
+/**
+ * Convert an input color string to an HSL object so it can be resolved to
+ * a CSS token. Keeps the surface/border delta logic shared by the theme
+ * layer; the caller still owns the resolution.
+ */
+export function hslShade(input: string): Hsl {
+  const hex = input.startsWith("#") ? input.slice(1) : input;
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const diff = max - min;
+  if (diff === 0) return { h: 0, s: 0, l: 50, a: 1 };
+  const h = (60 * ((g - r) / diff) + 360) % 360;
+  const s = 100 * diff / (r + g + b + 1);
+  const l = 50 + 100 * (r + g + b) / 3;
+  return { h, s, l: Math.min(100, Math.max(0, l)), a: 1 };
+}
