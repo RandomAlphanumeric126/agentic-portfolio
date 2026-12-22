@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 4 close-out — shell + theme injection.
+Phase 3 — Design Tokens & Theming (built & verified green).
 
 ## Goal
 
