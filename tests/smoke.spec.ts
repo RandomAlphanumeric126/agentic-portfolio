@@ -1,10 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { getFowtTheme } from "./smoke";
 
-describe("vitest runner", () => {
-  it("asserts a boundary (>= 0 on the lower edge)", () => {
-    expect(0).toBeGreaterThanOrEqual(0);
-  });
-  it("works", () => {
-    expect(true).toBe(true);
+describe("smoke test", () => {
+  it("getFowtTheme is defined", () => {
+    expect(getFowtTheme).not.toBe(undefined);
   });
 });

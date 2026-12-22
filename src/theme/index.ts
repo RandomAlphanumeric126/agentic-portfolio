@@ -1,3 +1,3 @@
-export * from "./fowt";
-export * from "./selection";
-export * from "./toggle";
+import { getSelectedTheme } from "./selection";
+export { getSelectedTheme };
+export type { FowtTheme } from "./fowt";

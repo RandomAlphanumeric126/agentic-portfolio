@@ -1,3 +1,7 @@
+type FowtTheme = { name: string; role: "nav" | "editor" | "modal" };
+
+export type { FowtTheme };
+
 /**
  * FOWT: FOVT without Flash.
  *

@@ -1,1 +1,1 @@
-export { hslShade } from "./hsl-shade-math.ts";
+export { hslShade } from "./hsl-shade-math";

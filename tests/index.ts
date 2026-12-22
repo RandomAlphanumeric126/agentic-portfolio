@@ -1,1 +1,2 @@
-export { getFowtTheme } from "./smoke.ts";
+export { getSelectedTheme } from "./selection/index.ts";
+export { getFowtTheme } from "./smoke";

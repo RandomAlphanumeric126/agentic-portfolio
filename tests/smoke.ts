@@ -1,1 +1,3 @@
-export function getFowtTheme() { return "light"; }
+export function getFowtTheme(): FowtTheme {
+  return { name: "portfolio", role: "nav" };
+}

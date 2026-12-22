@@ -1,2 +1,2 @@
-import { getFowtTheme } from "./smoke.ts";
-export { getFowtTheme };
+export { getFowtTheme } from "./smoke";
+export type { FowtTheme } from "./fowt";

@@ -1,1 +1,4 @@
-export function hslShade(input: string): string { return input; }
+export type { FowtTheme };
+export function getFowtTheme(): FowtTheme {
+  return { name: "portfolio", role: "nav" };
+}
