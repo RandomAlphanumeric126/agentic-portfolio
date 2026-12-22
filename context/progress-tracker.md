@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 3 — Design Tokens & Theming (built & verified green).
+Phase 4 — Content Model (data-driven) (built & verified green).
 
 ## Goal
 
@@ -18,18 +18,25 @@ All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 - eslint: 0 errors.
 - prettier: 0 warnings.
 - tsc: 0 errors.
-- vitest: 5 test files, 8 tests, all passing.
+- vitest: 6 test files, 11 tests, all passing.
 - vite build: 0 errors.
-- Feature branch: phase-3-subagent-model; main is origin/main. Not merged.
-- Final: checked out main; all gates verified green; feature branch left open.
+- Feature branch: phase-4-same-model; main is origin/main. Not merged.
+
+### Phase 4 — Content Model (data-driven)
+
+- Contract: src/types/project.ts — `export type Project` (`id`, `screenshots: string[]`, `title`, `description`, `tech: string[]`, optional `liveUrl?`, `repoUrl?`) plus optional `CardLink = "live" | "repo" | "none"` union.
+- Data store: src/data/projects.json — CMS root `{ "projects": Project[] }`, 2 placeholder projects (`agentic-portfolio`, `some-example`), relative screenshot paths `assets/screenshots/<id>.png`.
+- Screenshot assets: assets/screenshots/agentic-portfolio.png + assets/screenshots/some-example.png (valid 640×360, 16:9).
+- Test-first suite: tests/data/projects.spec.ts validates projects.json conforms to Project; 6 test files / 11 tests, green.
+- Gate: JSON-vs-Type contract stays in sync (R1, R4, R6).
 
 ## In Progress
 
-Build / vendor.
+Phase 4 complete.
 
 ## Next Up
 
-Phase 5: final polish / release.
+Phase 5 — Render Layer & Components.
 
 ## Open Questions
 

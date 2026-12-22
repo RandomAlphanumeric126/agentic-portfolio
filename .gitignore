@@ -1,3 +1,9 @@
 /target
 node_modules
 *.log
+
+# tsc-emitted JS + sourcemaps next to .ts sources (no outDir / noEmit in tsconfig)
+*.js
+*.js.map
+*.d.ts
+*.d.ts.map
