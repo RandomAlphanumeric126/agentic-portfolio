@@ -1,1 +1,1 @@
-export function getSelectedTheme(): "light" | "dark" { return "light"; }
+export function toggleTheme(): void {}

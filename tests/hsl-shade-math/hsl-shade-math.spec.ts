@@ -1,5 +1,5 @@
-import { FowtTheme } from "./fowt.ts";
-import { hslShade } from "./hsl-shade-math.ts";
+import { describe, expect, it } from "vitest";
+import { hslShade } from "./hsl-shade-math";
 
 describe("HSL Shade Math", () => {
   it("rounds 60 steps", () => {

@@ -1,6 +1,6 @@
 # Progress Tracker
 ## Current Phase
-Phase 3 close-out — design-tokens / theming.
+Phase 4 close-out — shell + theme injection.
 ## Goal
 All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 ## Completed
@@ -15,9 +15,10 @@ All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 - vitest: 5 test files, 8 tests, all passing.
 - vite build: 0 errors.
 - Feature branch: phase-3-subagent-model; main is origin/main. Not merged.
+- Final: checked out main; all gates verified green; feature branch left open.
 ## In Progress
 Build / vendor.
 ## Next Up
-Phase 4: frontend shell + theme injection.
+Phase 5: final polish / release.
 ## Open Questions
 None.

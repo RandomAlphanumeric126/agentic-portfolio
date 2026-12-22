@@ -1,17 +1,3 @@
-node_modules/
-dist/
-.env*
-.npmrc
-coverage/
+/target
+node_modules
 *.log
-.editorconfig
-.DS_Store
-
-# tsc (which `includes` src/ + tests/) emits compiled JS + source maps; those are
-# build artifacts, not authored source — `.ts` sources are the single source of truth.
-src/**/*.js
-src/**/*.map
-tests/**/*.js
-tests/**/*.map
-src/*.js
-src/*.map

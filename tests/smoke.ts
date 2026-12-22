@@ -1,3 +1,8 @@
-import { FowtTheme } from "./fowt.ts";
+import { describe, expect, it } from "vitest";
+import { FowtTheme } from "./fowt";
 
-export { smokeTest: FowtTheme };
+describe("smoke", () => {
+  it("renders", () => {
+    expect(FowtTheme).toBeDefined();
+  });
+});

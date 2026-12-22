@@ -1,0 +1,7 @@
+repos:
+  - name: prettier
+    entries:
+      - package: prettier
+        requireCommand: true
+      - package: prettier
+        requireConfig: true

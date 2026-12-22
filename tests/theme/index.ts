@@ -1,2 +1,9 @@
-export { getSelectedTheme } from "./selection/index.ts";
-export type { FowtTheme } from "./fowt";
+import { FowtTheme } from "./fowt";
+
+import { describe, expect, it } from "vitest";
+
+describe("theme selection", () => {
+  it("exposes FowtTheme", () => {
+    expect(FowtTheme).toBeDefined();
+  });
+});

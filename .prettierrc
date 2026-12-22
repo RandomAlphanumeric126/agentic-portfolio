@@ -1,5 +1,4 @@
 {
-  "enabled": true,
-  "fileExtensions": ["css", "scss", "html"],
-  "formatter": "prettier"
+	"parser": "typescript",
+	"tabWidth": 2
 }
