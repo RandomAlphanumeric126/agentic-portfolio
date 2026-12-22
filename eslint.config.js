@@ -9,8 +9,11 @@ import prettierConfig from "eslint-config-prettier";
 // when the top-level binding is missing.
 const jsMod = js?.default && typeof js.default === "object" ? js.default : js;
 const tsPluginMod =
-  tsPlugin?.default && typeof tsPlugin.default === "object" ? tsPlugin.default : tsPlugin;
-const tsParserMod = ts?.default && typeof ts.default === "object" ? ts.default : ts;
+  tsPlugin?.default && typeof tsPlugin.default === "object"
+    ? tsPlugin.default
+    : tsPlugin;
+const tsParserMod =
+  ts?.default && typeof ts.default === "object" ? ts.default : ts;
 const jsRecommended = jsMod?.configs?.recommended;
 const tsRecommended = tsPluginMod?.configs?.recommended;
 

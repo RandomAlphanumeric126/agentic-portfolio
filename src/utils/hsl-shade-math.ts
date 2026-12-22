@@ -7,7 +7,12 @@ export interface Hsl {
 export type Theme = string | Record<string, string>;
 export type Role = string;
 
-export function shiftLightness(_h: number, _s: number, l: number, delta: number): number {
+export function shiftLightness(
+  _h: number,
+  _s: number,
+  l: number,
+  delta: number,
+): number {
   return l + delta;
 }
 
