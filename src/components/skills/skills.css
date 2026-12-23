@@ -1,0 +1,62 @@
+/* Skills section — Phase 5 (co-located with src/components/skills/skills.ts).
+ *
+ * Tokens only: color / spacing / radius / typography read via var(--token); no raw hex
+ * or ad-hoc numbers where a token exists. The badges are mono-accented and laid out in a
+ * responsive CSS Grid (auto-fill / minmax). Mobile-first base, scaled up at min-width.
+ */
+
+.c-skills {
+  background-color: var(--bg-surface);
+  padding: var(--space-8) var(--space-4);
+}
+
+.c-skills__inner {
+  width: 100%;
+  max-width: 65rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.c-skills__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-h2);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.c-skills__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-3);
+}
+
+.c-skill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  font-weight: var(--font-medium);
+  line-height: 1.5;
+  color: var(--accent-secondary);
+  background-color: color-mix(
+    in srgb,
+    var(--accent-secondary),
+    12%,
+    transparent
+  );
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 48rem) {
+  .c-skills {
+    padding: var(--space-8) var(--space-9);
+  }
+}
