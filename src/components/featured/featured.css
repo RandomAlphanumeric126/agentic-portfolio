@@ -1,0 +1,137 @@
+/* Featured (project cards) — Phase 5 (co-located with src/components/featured/featured.ts).
+ *
+ * Tokens only: color / spacing / radius / typography / motion read via var(--token);
+ * no raw hex or ad-hoc numbers where a token exists. Mobile-first base, scaled up at
+ * min-width breakpoints. Card hover on .c-card__body = translateY(16px) → 0 AND scale(1 →
+ * 1.02), 150ms / var(--easing). prefers-reduced-motion drops the hover translate/scale;
+ * color/opacity kept. Scroll-reveal is deferred to v2 (see // TODO v2 below).
+ */
+
+.c-featured {
+  background-color: var(--bg-base);
+  padding: var(--space-6) var(--space-4);
+}
+
+.c-featured__wrap {
+  width: 100%;
+  max-width: 65rem; /* lone container exception on v1 (no container token yet) */
+  margin-inline: auto;
+}
+
+/* auto-fill / minmax grid: 1 col mobile → 2 tablet → 3 desktop (reflow handled by minmax). */
+.c-card__grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+/* Card wrapper = the whole link; the grid lays it out. */
+.c-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-decoration: none;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+}
+
+.c-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Card hover: lift + subtle scale, applied to the body. */
+.c-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  transform-origin: center;
+  transition: var(--transitionable) var(--transition-fast) var(--easing);
+}
+
+.c-card:hover .c-card__body {
+  transform: translateY(-16px) scale(1.02);
+}
+
+.c-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background-color: var(--bg-base);
+}
+
+.c-card__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-h3);
+  font-weight: var(--font-semibold);
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.c-card__desc {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.c-card__badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.c-card__body > .c-card__badges {
+  margin-top: auto;
+}
+
+.c-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--font-medium);
+  line-height: 1.5;
+  color: var(--text-muted);
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 48rem) {
+  .c-featured {
+    padding: var(--space-8) var(--space-9);
+  }
+}
+
+@media (min-width: 64rem) {
+  .c-card__grid {
+    gap: var(--space-6);
+  }
+}
+
+/* prefers-reduced-motion → drop card hover translate/scale; keep color/opacity transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .c-card__body {
+    transition: var(--transitionable) var(--transition-fast) var(--easing);
+  }
+
+  .c-card:hover .c-card__body {
+    transform: none;
+  }
+}
+
+/* TODO v2: IntersectionObserver scroll-reveal, index stagger, 300ms */

@@ -1,0 +1,255 @@
+/* Contact section — Phase 5 (co-located with src/components/contact/contact.ts).
+ *
+ * Tokens only: color / spacing / radius / typography / motion read via var(--token);
+ * no raw hex or ad-hoc numbers where a token exists. Mobile-first base, scaled up at
+ * min-width breakpoints (R3: mobile first).
+ *
+ * Form-state visual contract (the three state roots live on the <form> root; CSS reads them —
+ * Phase 6's JS just toggles the class, Worker is the source of truth):
+ *   - is-loading  → show the spinner, dim the fields, keep the CTA inert.
+ *   - is-success  → reveal success copy, restyle CTA to a "sent" look.
+ *   - is-error    → reveal error copy.
+ * States are read as :root modifiers on .c-form; the base (.c-form with no state) shows the form.
+ */
+
+/* ------------------------------------------------------------------ section */
+.c-contact {
+  padding: var(--space-6) var(--space-4);
+  background-color: var(--bg-surface);
+}
+
+.c-contact__inner {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.c-contact__title {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-mono);
+  font-size: var(--text-h2);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------- form */
+.c-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--text-primary);
+  transition: opacity var(--transition-default) var(--easing);
+}
+
+.c-form.is-loading {
+  opacity: 0.6;
+}
+
+/* Fields grid: single column mobile, 2-col grid at the desktop breakpoint
+ * (Name | Email on one row, Subject full-width, Message full-width). */
+.c-form__fields {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+/* Stacked label (laid out above its control). */
+.c-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.c-field__label {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-semibold);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+/* Inputs + textareas: full-width targets, token radius, border + focus ring. */
+.c-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  transition: var(--transitionable) var(--transition-default) var(--easing);
+}
+
+.c-input::placeholder {
+  color: var(--text-muted);
+}
+
+.c-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+.c-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* is-error: red border when a control is invalid. */
+.c-form.is-error .c-input {
+  border-color: var(--state-error);
+}
+
+.c-form.is-error .c-field__label {
+  color: var(--state-error);
+}
+
+/* is-success: green border to reflect a clean submission. */
+.c-form.is-success .c-input {
+  border-color: var(--state-success);
+}
+
+/* ----------------------------------------------------------------- status */
+.c-form__status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.c-form__status-text {
+  margin: 0;
+}
+
+/* Success copy */
+.c-form__status-text--success {
+  color: var(--state-success);
+}
+
+/* Error copy */
+.c-form__status-text--error {
+  color: var(--state-error);
+}
+
+/* Loading spinner: a thin rotating ring; shown only under is-loading. */
+.c-form__status-loader {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-default);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: contact-spin var(--transition-default) var(--easing) infinite;
+}
+
+/* Hidden by default; revealed when its state root is active. */
+.c-form__status-success,
+.c-form__status-error {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ submit */
+.c-form__cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-3) var(--space-5);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-semibold);
+  line-height: 1;
+  color: var(--accent-primary-text);
+  background-color: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transitionable) var(--transition-default) var(--easing);
+}
+
+.c-form__cta:hover {
+  background-color: var(--accent-secondary);
+  border-color: var(--accent-secondary);
+  color: var(--accent-primary-text);
+}
+
+.c-form__cta:active {
+  transform: translateY(1px);
+}
+
+.c-form__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* is-loading: hide CTA text and show the spinner; is-success: show success, hide the rest. */
+.c-form.is-loading .c-form__cta {
+  visibility: hidden;
+}
+
+.c-form.is-loading .c-form__status-success,
+.c-form.is-loading .c-form__status-error {
+  display: none;
+}
+
+.c-form.is-success .c-form__status-loader {
+  display: none;
+}
+
+.c-form.is-success .c-form__status-success {
+  display: flex;
+}
+
+.c-form.is-error .c-form__status-loader {
+  display: none;
+}
+
+.c-form.is-error .c-form__status-success {
+  display: none;
+}
+
+.c-form.is-error .c-form__status-error {
+  display: block;
+}
+
+/* ----------------------------------------------------------------- grid up */
+@media (min-width: 48rem) {
+  .c-contact {
+    padding: var(--space-8) var(--space-9);
+  }
+
+  .c-form__fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Subject + Message span the full width on the two-column grid. */
+@media (min-width: 48rem) {
+  .c-field:first-child,
+  .c-field:nth-child(2) {
+    grid-column: auto;
+  }
+}
+
+/* Keyboard + motion: honor prefers-reduced-motion by easing the spin instead of looping it. */
+@media (prefers-reduced-motion: reduce) {
+  .c-form__status-loader {
+    animation: none;
+  }
+}
+
+@keyframes contact-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

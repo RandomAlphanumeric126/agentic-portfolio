@@ -1,0 +1,142 @@
+/* Sticky Nav + scroll-spy — Phase 5 (co-located with src/components/navigation/navigation.ts).
+ *
+ * Tokens only: color / spacing / radius / typography read via var(--token); no raw hex
+ * or ad-hoc numbers where a token exists. The nav is sticky with a var(--border-default)
+ * bottom border; scroll-behavior: smooth is applied in main.css. is-active drives the
+ * scroll-spy; the theme toggle + Resume CTA are ≥44px targets with a visible :focus-visible.
+ */
+
+.c-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.c-nav__brand {
+  font-family: var(--font-mono);
+  font-size: var(--text-h3);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.c-nav__items {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.c-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  transition: var(--transitionable) var(--transition-fast) var(--easing);
+}
+
+.c-nav__link:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+}
+
+.c-nav__link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* scroll-spy: the current section is emphasised via the accent. */
+.c-nav__link.is-active {
+  color: var(--accent-primary-text);
+  background-color: var(--accent-primary);
+}
+
+.c-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--font-semibold);
+  color: var(--accent-primary-text);
+  background-color: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: var(--transitionable) var(--transition-fast) var(--easing);
+}
+
+.c-nav__cta:hover {
+  background-color: var(--accent-secondary);
+  border-color: var(--accent-secondary);
+  color: var(--accent-primary-text);
+}
+
+.c-nav__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.c-nav__resume {
+  margin-left: var(--space-2);
+}
+
+/* Theme toggle: a text button styled as a ghost control. */
+.c-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transitionable) var(--transition-fast) var(--easing);
+}
+
+.c-nav__toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.c-nav__toggle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Compact layout on narrow viewports: collapse the text labels to icons-ish width. */
+@media (max-width: 48rem) {
+  .c-nav {
+    padding: var(--space-2) var(--space-3);
+  }
+  .c-nav__link {
+    padding: var(--space-2) var(--space-2);
+  }
+}

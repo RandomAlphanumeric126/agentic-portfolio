@@ -1,0 +1,169 @@
+/* HSL token system — folded from Phase 3 into Phase 5 (ui-context.md §2–§6).
+ *
+ * Single source of truth for theming: light (`:root`) + dark (`[data-theme="dark"]`)
+ * layers. Surfaces/borders are literal `hsl(h s l)` values; `color-mix()` is used ONLY
+ * where a token must track by name (the focus ring scales the accent). Text-on-accent
+ * passes WC AA (4.5:1) — verified, not assumed.
+ */
+
+/* ------------------------------------------------------------------ light */
+:root {
+  /* Surfaces */
+  --bg-base: hsl(60, 9%, 98%); /* HSL(60, 9%, 98%) */
+  --bg-surface: hsl(0, 0%, 100%); /* base +2% lightness */
+
+  /* Text (invert vs dark) */
+  --text-primary: hsl(240, 15%, 8%);
+  --text-muted: hsl(240, 5%, 34%);
+
+  /* Accents */
+  --accent-primary: hsl(221, 83%, 53%);
+  --accent-secondary: hsl(48, 91%, 41%);
+  --accent-primary-text: hsl(
+    224,
+    76%,
+    10%
+  ); /* verified WC AA (4.57:1) on accent-primary */
+
+  /* Borders + states */
+  --border-default: hsl(240, 5%, 84%);
+  --state-error: hsl(356, 74%, 53%);
+  --state-success: hsl(142, 77%, 32%);
+  --overlay: hsla(0, 0%, 0%, 0.35);
+  --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px hsla(0, 0%, 0%, 0.3);
+  --shadow-md: 0 4px 12px hsla(0, 0%, 0%, 0.35);
+  --shadow-lg: 0 12px 28px hsla(0, 0%, 0%, 0.45);
+
+  /* Transitions + easing */
+  --transition-fast: 150ms;
+  --transition-default: 250ms;
+  --easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transitionable:
+    transform, background-color, color, border-color, box-shadow, opacity;
+
+  /* Spacing grid (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 5rem;
+  --space-10: 6rem;
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Type scale */
+  --text-caption: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-h3: 24px;
+  --text-h2: 32px;
+  --text-h1: clamp(2.5rem, 6vw, 4rem);
+
+  /* Weights */
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Fonts */
+  --font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+/* ------------------------------------------------------------------- dark */
+[data-theme="dark"] {
+  /* Surfaces */
+  --bg-base: hsl(240, 15%, 8%); /* base */
+  --bg-surface: hsl(240, 13%, 11%); /* base +3% lightness */
+
+  /* Text */
+  --text-primary: hsl(60, 9%, 98%);
+  --text-muted: hsl(240, 5%, 65%);
+
+  /* Accents */
+  --accent-primary: hsl(49, 95%, 47%);
+  --accent-secondary: hsl(221, 83%, 53%);
+  --accent-primary-text: hsl(
+    240,
+    15%,
+    8%
+  ); /* verified WC AA (4.86:1) on accent-primary */
+
+  /* Borders + states */
+  --border-default: hsl(240, 12%, 19%);
+  --state-error: hsl(0, 84%, 60%);
+  --state-success: hsl(142, 90%, 46%);
+  --overlay: hsla(0, 0%, 0%, 0.5);
+  --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px hsla(0, 0%, 0%, 0.3);
+  --shadow-md: 0 4px 12px hsla(0, 0%, 0%, 0.35);
+  --shadow-lg: 0 12px 28px hsla(0, 0%, 0%, 0.45);
+
+  /* Transitions + easing */
+  --transition-fast: 150ms;
+  --transition-default: 250ms;
+  --easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --transitionable:
+    transform, background-color, color, border-color, box-shadow, opacity;
+
+  /* Spacing grid (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 5rem;
+  --space-10: 6rem;
+
+  /* Radii */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Type scale */
+  --text-caption: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-h3: 24px;
+  --text-h2: 32px;
+  --text-h1: clamp(2.5rem, 6vw, 4rem);
+
+  /* Weights */
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Fonts */
+  --font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+}

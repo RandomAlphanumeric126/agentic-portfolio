@@ -1,0 +1,41 @@
+/* About section — Phase 5 (co-located with src/components/about/about.ts).
+ *
+ * Tokens only: color / spacing / radius / typography read via var(--token); no raw hex
+ * or ad-hoc numbers where a token exists. Mobile-first base, scaled up at min-width.
+ */
+
+.c-about {
+  background-color: var(--bg-base);
+  padding: var(--space-8) var(--space-4);
+}
+
+.c-about__inner {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.c-about__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-h2);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.c-about__lead {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+@media (min-width: 48rem) {
+  .c-about {
+    padding: var(--space-8) var(--space-9);
+  }
+}

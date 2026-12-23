@@ -1,0 +1,30 @@
+/*
+ * main.css — the single stylesheet entry point (imported by index.html).
+ * Imports the HSL token layer (_tokens.css); keeps only global resets + base text
+ * styling. All color/spacing/radius/shadow/typography values are consumed via tokens
+ * (var(--token)), never raw numbers.
+ */
+
+/* HSL token math + light/dark layers. */
+@import "./_tokens.css";
+
+/* Global resets — mobile-first base. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
