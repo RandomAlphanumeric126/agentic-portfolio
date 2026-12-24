@@ -4,9 +4,12 @@
 
 Phase 6 — Contact Form & Workers API (complete).
 
+> **Built-state correction — theme layer not built.** Theme is Phase 3, not Phase 6. `src/theme/selection.ts` (`getSelectedTheme() -> {name:"smoke", role:"nav"}`), `src/theme/toggle.ts` (`toggleTheme(): void {}` empty), and `src/theme/fowt.ts` (`getFowtTheme() -> {name:"smoke", role:"nav}"`) are **stubs**; `index.html` line 26 FOWT region is a comment only. Earlier text implied a working theme system. The 89 Vitest tests are green but **a subset guards these stubs** (theme-selection + hsl-shade-math run against shims) — green is *nominal*, not yet *real*. `nav.ts` has real `applyInitialTheme()`/`makeToggle()` but they are untested at the module level. Reconciled below.
+
 ## Goal
 
 All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
+> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is *not yet* in CI — see report §3.2. "Gates green" verifies the compiler/tests, not the theme logic, which is Phase 3 and stubbed.)
 
 ## Completed
 
