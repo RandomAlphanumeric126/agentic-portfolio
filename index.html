@@ -117,6 +117,8 @@
       <!-- author + copyright placeholder → Phase 5 -->
     </footer>
 
-    <script type="module" src="/src/main.ts"></script>
+    <!-- base: "./" (see vite.config.ts): entry point must use a relative path so
+         Vite resolves it from dist/ (Live Server) as well as the project root (dev). -->
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

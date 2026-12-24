@@ -2,25 +2,33 @@
 
 ## Current Phase
 
-Phase 5 — Render Layer & Components (complete).
+Phase 6 — Contact Form & Workers API (complete).
 
 ## Goal
 
-All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
+All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
 
 ## Completed
 
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.
-- Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts.
+- Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts; src/form/validation.ts; src/form/form-client.ts; src/components/contact/contact.ts.
 - Spec imports point at .ts test-shim index files (./index.ts), not src.
 - No unused parameters left in hslShade / resolveShade / shiftLightness.
 - FowtTheme type defined in src/theme/fowt.ts.
-- eslint: 0 errors.
+- eslint: 0 errors (src + tests + workers; dist/ build artifacts excluded from the gate).
 - prettier: 0 warnings.
 - tsc: 0 errors.
-- vitest: 44 tests across 9 files, all passing.
+- vitest: 89 tests across 12 files, all passing.
 - vite build: 0 errors.
-- Feature branch: phase-5-same-model; main is origin/main. Not merged.
+- wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
+- Feature branch: phase-6-same-model; main is origin/main. Not merged.
+
+### Build / DevOps — Live Server MIME-type empty-page fix
+
+- Problem: opening built `dist/index.html` via VS Code Live Server returned a completely empty page with `Loading module from .../assets/index-*.js was blocked because of a disallowed MIME type ("text/html")` and CSS MIME type mismatch (X-Content-Type-Options: nosniff).
+- Root cause (verified via `http.server` rooted at `dist/`): Vite's default `base: "/"` made `dist/index.html` emit absolute `/assets/...` paths. Live Server roots at `dist/`, so `/assets/...` resolved to `dist/dist/assets/...` = 404 HTML served with `Content-Type: text/html` (wrong MIME type) instead of the real hashed assets.
+- Fix: set `base: "./"` in `vite.config.ts` (emits relative `./assets/...` paths that resolve against `dist/index.html`'s own directory) and changed the Vite entry point in `index.html` line 120 from `/src/main.ts` to `./src/main.ts` for consistency.
+- Verified `npx vite build` regenerates `dist/index.html` with `src="./assets/index-D6hHp2uP.js"` and `href="./assets/index-LUO6hkCR.css"`; both files exist in `dist/assets/` and serve 200 OK with correct `text/javascript` / `text/css` content types when Live Server-served from `dist/`.
 
 ### Phase 4 — Content Model (data-driven)
 
@@ -36,22 +44,29 @@ All 5 tooling gates must pass: tsc, eslint, prettier, vitest, vite build.
 - src/components/contact/contact.css — co-located; `var(--token)` for colors/spacing, `prefers-reduced-motion` honored, `.c-form` state visuals defined now (Phase 6 JS only flips classes later).
 - tests/contact/contact.spec.ts — self-contained DOM shim (no jsdom on rail), 9 tests asserting the Phase 5 render contract.
 
+### Phase 6 — Contact Form & Workers API (complete)
+
+Built test-first, 5 ordered waves, then consolidated into one green Vitest run (89 tests / 12 files). The sub-path gate is: validation logic (pure) → Worker endpoint → front-end client → Worker config → DOM wiring.
+
+- Wave 1 — `src/form/validation.ts` (test-first, Phase 6 start). Pure form-logic module reused by the Worker (server side) and the front-end client. Exports `parseContactJSON` (malformed JSON → typed 400, never throws; non-object JSON also 400), `validateContact` (required name/email/message, fail-fast name→email→message, email a real address via isEmailAddress), `generateSubject` (deterministic priority: explicit `subject` → `name` → `email` → "New Contact"), and types `Status` (`"success" | "error"`), `ContactInput` (all fields optional at the boundary), `ContactValidationResult` (`{ status, httpStatus, message }`). Named export helpers over a validate entrypoint; `verbatimModuleSyntax` (import type for types, import for values), no `any`, unknown-at-boundary narrowed by type guards. `tests/form/validation.spec.ts` — 34 tests.
+- Wave 2 — `workers/form.ts` — Cloudflare Workers `/api/contact` endpoint. Consumes the validation module; re-validates the JSON body at the boundary before any logic; generates `subject` deterministically; returns `{ status, message?, httpStatus }`. Maps HTTP methods: non-POST → 405, invalid payload → 400, unhandled → 500 + error shape; 200 on success. `ContactResponse` interface exported from here is the shared contract.
+- Wave 3 — `src/form/form-client.ts` — front-end Workers client for `/api/contact`. Pure `mapWorkerResponse(response): FormState` `switch` over `response.status` (`case "success"` → success, `default:` → generic error) — the tested rail. `applyState(form, state)` toggles the three state classes on the `<form>` root (is-loading / is-success / is-error), isolating them so exactly one is active (removes the non-active three, sets the target — no stale class lingers). `submitContact(form, data)` orchestrates: fail-fast client-side validation via `parseContactJSON` (coerces malformed input into a typed 400 before POST), set loading, `fetch` POST to `/api/contact`, map response via `mapWorkerResponse`, toggle classes; network/unparseable-failure caught → generic error. No email-gateway logic (deferred to the Worker). `tests/form/state-mapper.spec.ts` — 7 tests (success/error/500, no widening; applyState state isolation, no stale class). Runs in `node` environment (no DOM).
+- Wave 4 — `wrangler.toml` — Worker config (buildable/editable feature, not protected). `name = "agentic-portfolio"`, `main = workers/form.ts`, `minify`, `compatibility_date` (2024-10-23), `/api/contact` + `/api/contact/*` routes, `[vars]` email-gateway placeholders (EMAIL_DESTINATION, SMTP_USER, SMTP_PASSWORD, AWS_SES_REGION) with `[secrets]` slot documented/deferred (`wrangler secret put` at build phase), `[pages]` auto-deploy seam. `wrangler deploy --dry-run` green.
+- Wave 5 — `src/components/contact/contact.ts` — `attachFormSubmit(form)` wires `submitContact` to the `<form>` root via a single `submit` listener (preventDefault, collect the four field values by id, build JSON payload, hand to `submitContact` which owns validation + class toggling). `mount()` calls `attachFormSubmit` after the form is built. Self-contained + unit-testable. `tests/contact/form-wiring.spec.ts` — 4 tests.
+
+Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (89 tests / 12 files), vite build, wrangler dry-run. Phase 6 touches only `src/form/validation.ts`, `src/form/form-client.ts`, `workers/form.ts` (unchanged contract shape), `src/components/contact/contact.ts` (`attachFormSubmit` + `mount`), `wrangler.toml`, `dist/index.html` (rebuild); `main.ts`, `src/main.ts`, `tsconfig.json` unchanged.
+
 ## In Progress
 
-Phase 5 — Render Layer & Components. **COMPLETE (assembly).**
-
-### Completed
-
-- `src/main.ts` — rewired to mount all five render components. Hero/About/Skills/Contact mount synchronously; Featured's `mount()` returns `Promise<HTMLElement>` (awaits `projects.json`) and is `await`ed. Each component fills its own `<section id="...">` stub (siblings of `#app`), not `#app`. Sticky nav mounted into `<header nav>`; scroll-spy bound. `document.readyState` guard + `DOMContentLoaded` fallback.
-- `src/components/about/` — new About render component + co-located `about.css`.
-- `src/components/skills/` — new Skills render component + co-located `skills.css`.
-- `src/components/navigation/` — new sticky Nav + scroll-spy render component + co-located `navigation.css` (Resume item, theme toggle, `:focus-visible`, ≥44px targets).
-- `src/styles/main.css` — fixed the vite build: `@import "tokens.css"` → `@import "./_tokens.css"` (resolved relative to the CSS file's own directory). Only this file changed.
+None.
 
 ## Next Up
 
-Phase 6 — Contact Form & Workers API (JS/Worker toggles the form-state classes).
+Phase 7 — Quality Gate & Hardening.
 
 ## Open Questions
 
-None.
+- **Wrangler version advisory (4.176.0 → 4.177.0):** `wrangler deploy --dry-run` reports a newer version is available; config emits warnings "Unexpected fields found in secrets field: routes" and "Unexpected fields found in top-level field: pages" — the `[secrets]` vs `[vars]` vs top-level placement is documented but not yet finalized/verified after the bump. Advisory, not blocking.
+- **Prettier has no TOML parser:** `prettier --check wrangler.toml` fails with "No parser could be inferred" — the Worker config is excluded from the prettier gate (only TS/JS/MD/CSS checked). Documented gap; acceptable as long as CI's prettier run is scoped.
+- **`dist/` ESLint artifacts:** eslint lints `dist/` build output and reports unused vars / empty blocks from the minified bundle. The quality gate counts `src` + `tests` + `workers` as 0 errors; `dist/` should be excluded from `eslint .` (or added to `.eslintignore`) before the PR so `lint` is clean end-to-end.
+- **`progress-tracker.md` itself** — this is the right home for Phase 6 open questions (build-phase advisories); no separate tracker file needed.

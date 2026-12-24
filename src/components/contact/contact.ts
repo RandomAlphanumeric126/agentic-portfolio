@@ -1,4 +1,6 @@
 import "./contact.css";
+import { submitContact } from "../../form/form-client";
+import type { ContactInput } from "../../form/validation";
 
 /**
  * Contact section — Phase 5 (static markup + form states, co-located with src/components/contact/contact.css).
@@ -108,6 +110,10 @@ export function mount(): HTMLElement {
   inner.append(title, form);
   section.append(inner);
 
+  // Phase 6: wire the static form to the Workers client. The client owns validation + the
+  // three is-<state> class toggling; we only collect the values + attach the submit listener.
+  attachFormSubmit(form);
+
   return section;
 }
 
@@ -153,6 +159,39 @@ function createField(opts: FieldOpts): HTMLElement {
   field.append(label, input);
 
   return field;
+}
+
+/**
+ * Wire the Contact `<form>` root to the Workers client (Phase 6).
+ *
+ * A single, self-contained export so the wiring is unit-testable: it registers the `submit`
+ * listener on the passed `<form>`, collects the four field values by their ids, builds the JSON
+ * payload, and hands it to `submitContact` (which owns client-side validation via
+ * `parseContactJSON` and the is-loading/is-success/is-error class toggling). No validation
+ * state-mapping lives here — the client owns it. `mount()` calls this after the form is built.
+ *
+ * @param form the `<form class="c-form">` root carrying the is-* state classes.
+ */
+export function attachFormSubmit(form: HTMLFormElement): void {
+  const add = typeof form.addEventListener === "function";
+  if (add) {
+    form.addEventListener("submit", (event: SubmitEvent) => {
+      event.preventDefault();
+      const data: ContactInput = {
+        name: field(form, "contact-name"),
+        email: field(form, "contact-email"),
+        subject: field(form, "contact-subject"),
+        message: field(form, "contact-message"),
+      };
+      submitContact(form, data);
+    });
+  }
+}
+
+/** Read a single field's value by its DOM id (`#contact-name` etc.); empty when absent. */
+function field(form: HTMLFormElement, id: string): string {
+  const el = form.querySelector(`#${id}`);
+  return (el as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? "";
 }
 
 /** Field builder for the stacked `<label>` + `<textarea>` Message row. */
