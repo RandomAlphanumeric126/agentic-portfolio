@@ -4,12 +4,12 @@
 
 Phase 6 — Contact Form & Workers API (complete).
 
-> **Built-state correction — theme layer not built.** Theme is Phase 3, not Phase 6. `src/theme/selection.ts` (`getSelectedTheme() -> {name:"smoke", role:"nav"}`), `src/theme/toggle.ts` (`toggleTheme(): void {}` empty), and `src/theme/fowt.ts` (`getFowtTheme() -> {name:"smoke", role:"nav}"`) are **stubs**; `index.html` line 26 FOWT region is a comment only. Earlier text implied a working theme system. The 89 Vitest tests are green but **a subset guards these stubs** (theme-selection + hsl-shade-math run against shims) — green is *nominal*, not yet *real*. `nav.ts` has real `applyInitialTheme()`/`makeToggle()` but they are untested at the module level. Reconciled below.
+> **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
 
 ## Goal
 
 All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
-> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is *not yet* in CI — see report §3.2. "Gates green" verifies the compiler/tests, not the theme logic, which is Phase 3 and stubbed.)
+> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is *not yet* in CI — see report §3.2. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
 
 ## Completed
 
@@ -17,7 +17,7 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts; src/form/validation.ts; src/form/form-client.ts; src/components/contact/contact.ts.
 - Spec imports point at .ts test-shim index files (./index.ts), not src.
 - No unused parameters left in hslShade / resolveShade / shiftLightness.
-- FowtTheme type defined in src/theme/fowt.ts.
+- FowtTheme type defined in src/theme/fowt.ts as `{ name: "light" | "dark"; role: "nav" | "editor" | "modal" }` (name widened from `string` to `light | dark`).
 - eslint: 0 errors (src + tests + workers; dist/ build artifacts excluded from the gate).
 - prettier: 0 warnings.
 - tsc: 0 errors.
@@ -32,6 +32,15 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - Root cause (verified via `http.server` rooted at `dist/`): Vite's default `base: "/"` made `dist/index.html` emit absolute `/assets/...` paths. Live Server roots at `dist/`, so `/assets/...` resolved to `dist/dist/assets/...` = 404 HTML served with `Content-Type: text/html` (wrong MIME type) instead of the real hashed assets.
 - Fix: set `base: "./"` in `vite.config.ts` (emits relative `./assets/...` paths that resolve against `dist/index.html`'s own directory) and changed the Vite entry point in `index.html` line 120 from `/src/main.ts` to `./src/main.ts` for consistency.
 - Verified `npx vite build` regenerates `dist/index.html` with `src="./assets/index-D6hHp2uP.js"` and `href="./assets/index-LUO6hkCR.css"`; both files exist in `dist/assets/` and serve 200 OK with correct `text/javascript` / `text/css` content types when Live Server-served from `dist/`.
+
+### Phase 3 — Theme System (built)
+
+- `src/theme/selection.ts` — real `getSelectedTheme()`: reads `window.matchMedia("(prefers-color-scheme: dark)")`, `dark` → `"dark"` else `"light"`, `role: "nav"`.
+- `src/theme/toggle.ts` — real `applyTheme(theme)` sets `html[data-theme]` + persists `localStorage["theme"]` (try/catch), and `toggleTheme()` flips the current scheme.
+- `src/theme/fowt.ts` — `getFowtTheme()` resolves `localStorage["theme"]` (valid `light|dark`) with a system `prefers-color-scheme` fallback; new `bindInitialTheme()` no-flash bootstrap sets `html[data-theme]`.
+- `src/theme/index.ts` — re-exports the real functions (`export type` + `export *`).
+- `index.html` line 26 — the synchronous no-theme-injection inline `<script>` replaced the FOWT comment (R5, no flash before first paint).
+- Tests moved onto `src/theme/`: `tests/theme/theme-selection.spec.ts` asserts real return shape; added `tests/theme/toggle.spec.ts` (real `applyTheme`/`toggleTheme` with minimal node shims) and `tests/theme/fowt.spec.ts` (real `getFowtTheme`/`bindInitialTheme` with minimal node shims). `tests/theme/index.test.ts` + shims (`selection/`, `toggle/`) now point at `src/`.
 
 ### Phase 4 — Content Model (data-driven)
 
