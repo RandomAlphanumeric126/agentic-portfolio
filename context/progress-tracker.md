@@ -23,6 +23,13 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
 - Feature branch: phase-6-same-model; main is origin/main. Not merged.
 
+### Build / DevOps — Live Server MIME-type empty-page fix
+
+- Problem: opening built `dist/index.html` via VS Code Live Server returned a completely empty page with `Loading module from .../assets/index-*.js was blocked because of a disallowed MIME type ("text/html")` and CSS MIME type mismatch (X-Content-Type-Options: nosniff).
+- Root cause (verified via `http.server` rooted at `dist/`): Vite's default `base: "/"` made `dist/index.html` emit absolute `/assets/...` paths. Live Server roots at `dist/`, so `/assets/...` resolved to `dist/dist/assets/...` = 404 HTML served with `Content-Type: text/html` (wrong MIME type) instead of the real hashed assets.
+- Fix: set `base: "./"` in `vite.config.ts` (emits relative `./assets/...` paths that resolve against `dist/index.html`'s own directory) and changed the Vite entry point in `index.html` line 120 from `/src/main.ts` to `./src/main.ts` for consistency.
+- Verified `npx vite build` regenerates `dist/index.html` with `src="./assets/index-D6hHp2uP.js"` and `href="./assets/index-LUO6hkCR.css"`; both files exist in `dist/assets/` and serve 200 OK with correct `text/javascript` / `text/css` content types when Live Server-served from `dist/`.
+
 ### Phase 4 — Content Model (data-driven)
 
 - Contract: src/types/project.ts — `export type Project` (`id`, `screenshots: string[]`, `title`, `description`, `tech: string[]`, optional `liveUrl?`, `repoUrl?`) plus optional `CardLink = "live" | "repo" | "none"` union.

@@ -7,7 +7,13 @@ import { defineConfig, type UserConfigExport } from "vite";
 // so the config object is narrowed to UserConfigExport to keep tsc --noEmit green
 // under strict mode (verbatimModuleSyntax).
 export default defineConfig({
-  // root defaults to '.' (project root, where index.html lives).
+  // Root defaults to '.' (project root, where index.html lives).
+  // base: "./" emits relative asset paths (e.g. assets/index-*.js/.css) so the
+  // built dist/index.html resolves assets correctly no matter where it is served
+  // from (e.g. VS Code Live Server serving dist/ directly). Absolute "/assets/"
+  // (Vite's default) 404s under Live Server because the server root is dist/,
+  // making /assets/ resolve to dist/dist/assets/ ...
+  base: "./",
   build: {
     outDir: "dist",
     emptyOutDir: true,
