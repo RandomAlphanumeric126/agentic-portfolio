@@ -1,1 +1,1 @@
-export { getSelectedTheme } from "../../src/theme/selection";
+export { applyTheme, toggleTheme } from "../../src/theme/toggle";

@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 6 — Contact Form & Workers API (complete).
+Phase 7 — Quality Gate & Consolidation of Pure-Logic Suites.
 
 > **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
 
@@ -21,10 +21,10 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - eslint: 0 errors (src + tests + workers; dist/ build artifacts excluded from the gate).
 - prettier: 0 warnings.
 - tsc: 0 errors.
-- vitest: 90 tests across 12 files, all passing.
+- vitest: 119 tests across 15 files, all passing.
 - vite build: 0 errors.
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
-- Feature branch: phase-6-same-model; main is origin/main. Not merged.
+- Feature branch: phase-7-same-model; main is origin/main. Committed, not pushed.
 - **SEO `lastmod` static fixture (Phase 2, §3.5 Minor):** `public/sitemap.xml` `lastmod` is a single deploy-set value (not regenerated at build). Source comment at lines 11–17 now documents it as a shared fixture across all 7 `<url>` entries; value `2026-12-19`. See `detail-07` ticket.
 
 
@@ -68,7 +68,27 @@ Built test-first, 5 ordered waves, then consolidated into one green Vitest run (
 - Wave 4 — `wrangler.toml` — Worker config (buildable/editable feature, not protected). `name = "agentic-portfolio"`, `main = workers/form.ts`, `minify`, `compatibility_date` (2024-10-23), `/api/contact` + `/api/contact/*` routes, `[vars]` email-gateway placeholders (EMAIL_DESTINATION, SMTP_USER, SMTP_PASSWORD, AWS_SES_REGION) with `[secrets]` slot documented/deferred (`wrangler secret put` at build phase), `[pages]` auto-deploy seam. `wrangler deploy --dry-run` green.
 - Wave 5 — `src/components/contact/contact.ts` — `attachFormSubmit(form)` wires `submitContact` to the `<form>` root via a single `submit` listener (preventDefault, collect the four field values by id, build JSON payload, hand to `submitContact` which owns validation + class toggling). `mount()` calls `attachFormSubmit` after the form is built. Self-contained + unit-testable. `tests/contact/form-wiring.spec.ts` — 4 tests.
 
-Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (89 tests / 12 files), vite build, wrangler dry-run. Phase 6 touches only `src/form/validation.ts`, `src/form/form-client.ts`, `workers/form.ts` (unchanged contract shape), `src/components/contact/contact.ts` (`attachFormSubmit` + `mount`), `wrangler.toml`, `dist/index.html` (rebuild); `main.ts`, `src/main.ts`, `tsconfig.json` unchanged.
+Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (119 tests / 15 files), vite build, wrangler dry-run. Phase 6 touches only `src/form/validation.ts`, `src/form/form-client.ts`, `workers/form.ts` (unchanged contract shape), `src/components/contact/contact.ts` (`attachFormSubmit` + `mount`), `wrangler.toml`, `dist/index.html` (rebuild); `main.ts`, `src/main.ts`, `tsconfig.json` unchanged.
+
+### HSL Shade Math — built + tested by the real module
+
+`src/utils/hsl-shade-math.ts` stub bodies now carry real, spec-correct logic: `shiftLightness` shifts lightness and clamps to 0–100; `resolveShade` resolves the theme base (`"dark"` → `HSL(240,15%,8%)`, `"light"` → `HSL(60,9%,98%)`) and applies the role delta (surface +3/border +11 on dark; surface +2/border −14 on light) to the lightness channel; `hslShade` parses an `hsl(h, s%, l%)` string into a real `Hsl` (identity on components). The suite `tests/hsl-shade-math/hsl-shade-math.spec.ts` now imports from `src/` (9 tests, green) exercising `shiftLightness`/`resolveShade`/`hslShade`. Shim `tests/hsl-shade-math/index.ts` redirects re-exports to `src/`. Verified: tsc, eslint, prettier, vitest all green.
+
+### Phase 7 — Quality Gate & Consolidation of Pure-Logic Suites
+
+Phase 7, Section 1: consolidate the four test-first pure-logic suites so the consolidated Vitest run is deterministically green. All four suites import from the real `src/` implementation (test-first, red→green):
+
+- HSL shade math — `tests/hsl-shade-math/hsl-shade-math.spec.ts` (9 tests), shim `tests/hsl-shade-math/index.ts` re-exports from `src/utils/hsl-shade-math`. Exercises `shiftLightness`/`resolveShade`/`hslShade`.
+- Link resolution — `tests/link-resolution/card-link.spec.ts` (10 tests) exercising `resolveCardLink` (liveUrl ?? repoUrl ?? none) + `resolveCardHref` across all field combinations.
+- Theme selection — `tests/theme/theme-selection.spec.ts` (3 tests: valid + dark detection + light fallback), `tests/theme/fowt.spec.ts` (4 tests), `tests/theme/toggle.spec.ts` (5 tests). Real `getSelectedTheme`/`getFowtTheme`/`applyTheme`/`toggleTheme`.
+- Form validation — `tests/form/validation.spec.ts` (34 tests): required name/email/message, real-address email, malformed/empty JSON → typed 400, `generateSubject` fallbacks.
+
+Gaps found and fixed (root cause, not rubber-stamp):
+
+- Stale shim `tests/theme/toggle/index.ts` re-exported `getSelectedTheme` from `src/theme/selection` (wrong module). Now correctly re-exports `applyTheme`/`toggleTheme` from `src/theme/toggle`.
+- `theme-selection.spec.ts` previously pinned `matchMedia` to `dark` only; the `prefers-color-scheme: light` fallback branch of `getSelectedTheme()` was never exercised. Replaced with a reconfigurable `matchMediaMock({dark})` so both dark + light resolution branches are covered.
+
+Consolidated result: 15 test files, 119 tests, all green. `npx vitest run`, `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .` all pass. `main`/CI/Workers not touched. Committed on `phase-7-same-model` (f2ce9bb baseline), not pushed.
 
 ## In Progress
 
@@ -77,17 +97,13 @@ None.
 ### Dead `src/index.css` — resolved (removed)
 `src/index.css` was a dead file (verified un-imported via `grep -rn "index.css" src/ tests/ index.html public/ context/ docs/ .github/` → 0 matches). Only `src/styles/main.css` is wired (via `src/main.ts:1` `import "./styles/main.css"` + `index.html:91` `/src/styles/main.css`). Per the decision rule (cleaner than a speculative rewire), it was `git rm`'d rather than wired. `dist/` build artifacts left out of scope. Verified after: `tsc`, `vitest`, `prettier`, `eslint` all green.
 
-### HSL Shade Math — built + tested by the real module
-
-`src/utils/hsl-shade-math.ts` stub bodies now carry real, spec-correct logic: `shiftLightness` shifts lightness and clamps to 0–100; `resolveShade` resolves the theme base (`"dark"` → `HSL(240,15%,8%)`, `"light"` → `HSL(60,9%,98%)`) and applies the role delta (surface +3/border +11 on dark; surface +2/border −14 on light) to the lightness channel; `hslShade` parses an `hsl(h, s%, l%)` string into a real `Hsl` (identity on components). The suite `tests/hsl-shade-math/hsl-shade-math.spec.ts` now imports from `src/` (9 tests, green) exercising `shiftLightness`/`resolveShade`/`hslShade`. Shim `tests/hsl-shade-math/index.ts` redirects re-exports to `src/`. Verified: tsc, eslint, prettier, vitest all green.
-
 ## Next Up
 
-Phase 7 — Quality Gate & Hardening.
+Phase 7 remaining sections (a11y, contrast, responsive polish) owned by other subagents.
 
 ## Open Questions
 
 - **Wrangler version advisory (4.176.0 → 4.177.0):** `wrangler deploy --dry-run` reports a newer version is available; config emits warnings "Unexpected fields found in secrets field: routes" and "Unexpected fields found in top-level field: pages" — the `[secrets]` vs `[vars]` vs top-level placement is documented but not yet finalized/verified after the bump. Advisory, not blocking.
 - **Prettier has no TOML parser:** `prettier --check wrangler.toml` fails with "No parser could be inferred" — the Worker config is excluded from the prettier gate (only TS/JS/MD/CSS checked). Documented gap; acceptable as long as CI's prettier run is scoped.
 - **`dist/` ESLint artifacts:** eslint lints `dist/` build output and reports unused vars / empty blocks from the minified bundle. The quality gate counts `src` + `tests` + `workers` as 0 errors; `dist/` should be excluded from `eslint .` (or added to `.eslintignore`) before the PR so `lint` is clean end-to-end.
-- **`progress-tracker.md` itself** — this is the right home for Phase 6 open questions (build-phase advisories); no separate tracker file needed.
+- **`progress-tracker.md` itself** — this is the right home for build-phase advisories; no separate tracker file needed.
