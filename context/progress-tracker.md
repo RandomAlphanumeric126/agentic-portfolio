@@ -15,13 +15,13 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.
 - Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts; src/form/validation.ts; src/form/form-client.ts; src/components/contact/contact.ts.
-- Spec imports point at .ts test-shim index files (./index.ts), not src.
+- Spec imports point at .ts test-shim index files (./index.ts), not src. HSL suite moved OFF the shim onto `src/utils/hsl-shade-math.ts` (real delta math); shim `tests/hsl-shade-math/index.ts` now re-exports from `src/`.
 - No unused parameters left in hslShade / resolveShade / shiftLightness.
 - FowtTheme type defined in src/theme/fowt.ts as `{ name: "light" | "dark"; role: "nav" | "editor" | "modal" }` (name widened from `string` to `light | dark`).
 - eslint: 0 errors (src + tests + workers; dist/ build artifacts excluded from the gate).
 - prettier: 0 warnings.
 - tsc: 0 errors.
-- vitest: 89 tests across 12 files, all passing.
+- vitest: 90 tests across 12 files, all passing.
 - vite build: 0 errors.
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
 - Feature branch: phase-6-same-model; main is origin/main. Not merged.
@@ -71,6 +71,10 @@ Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (89 tests / 12
 ## In Progress
 
 None.
+
+### HSL Shade Math — built + tested by the real module
+
+`src/utils/hsl-shade-math.ts` stub bodies now carry real, spec-correct logic: `shiftLightness` shifts lightness and clamps to 0–100; `resolveShade` resolves the theme base (`"dark"` → `HSL(240,15%,8%)`, `"light"` → `HSL(60,9%,98%)`) and applies the role delta (surface +3/border +11 on dark; surface +2/border −14 on light) to the lightness channel; `hslShade` parses an `hsl(h, s%, l%)` string into a real `Hsl` (identity on components). The suite `tests/hsl-shade-math/hsl-shade-math.spec.ts` now imports from `src/` (9 tests, green) exercising `shiftLightness`/`resolveShade`/`hslShade`. Shim `tests/hsl-shade-math/index.ts` redirects re-exports to `src/`. Verified: tsc, eslint, prettier, vitest all green.
 
 ## Next Up
 
