@@ -2,7 +2,7 @@
 
 ## Current Phase
 
-Phase 7 — Quality Gate & Consolidation of Pure-Logic Suites.
+Phase 7 — Quality Gate & Hardening (complete).
 
 Section 2 (CI Quality Gate) is complete: `ci.yml` verified as a true merge gate — all 5 gates (`tsc --noEmit`, ESLint, Prettier, Vitest, `vite build`) exit non-zero on red; branch triggers include `main` + `pull_request`; local replication of every gate is green. CI is green on every `main` push.
 
@@ -28,8 +28,15 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - vitest: 119 tests across 15 files, all passing.
 - vite build: 0 errors.
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
-- Feature branch: phase-7-same-model; main is origin/main. Committed, not pushed.
+- Feature branch: phase-7-same-model; main is origin/main. Shipped via PR to `main`.
 - **SEO `lastmod` static fixture (Phase 2, §3.5 Minor):** `public/sitemap.xml` `lastmod` is a single deploy-set value (not regenerated at build). Source comment at lines 11–17 now documents it as a shared fixture across all 7 `<url>` entries; value `2026-12-19`. See `detail-07` ticket.
+- **Phase 7 — Quality Gate & Hardening (complete, shipped to `main` via PR).** All five sections built + verified green end to end. Verified locally, all CI gates green: `tsc --noEmit` (0), `eslint src/ tests/` (0), `prettier --check .` (0), `vitest run` (119 tests / 15 files, all pass), `vite build` (0), `wrangler deploy --dry-run` (0); `main` and CI untouched.
+  - **§1 Pure-Logic Green:** 15 files / 119 tests, all test-first suites consolidated (HSL shade math, link resolution, theme selection, form validation) importing from the real `src/` modules.
+  - **§2 CI Quality Gate:** `.github/workflows/ci.yml` verified as a true merge gate — all 5 gates (`tsc`, `eslint`, `prettier`, `vitest`, `vite build`) exit non-zero on red; `on.push.branches: [main]` + `pull_request`; local replication of every gate is green.
+  - **§3 Accessibility Hardening (R3):** skip link, landmarks, heading hierarchy, `:focus-visible`, ≥44px targets, `prefers-reduced-motion`. Fixed the invisible skip-link gap (`_main.css` `.skip-link` styled, fixed off-canvas, revealed on `:focus`).
+  - **§4 Contrast + Color:** manual WC AA (4.5:1) verification in both themes; adjusted `--accent-primary-text` (light), `--state-success` (light), `--accent-secondary` (dark) at the token level in `src/styles/_tokens.css`; residual gold-on-gold documented.
+  - **§5 Responsive + Tap-Target:** mobile-first `min-width`; card grid reflow 1→2→3; `scroll-behavior: smooth` added; 1200px container; sticky nav + scroll-spy; ≥44px targets.
+  - **Final gate:** tsc green, `eslint src/ tests/` green, `prettier --check .` green, vitest 119/119 green, `vite build` green, `wrangler deploy --dry-run` green. `main` and CI untouched. Shipped via PR to `main` on branch `phase-7-same-model`.
 
 
 ### Build / DevOps — Live Server MIME-type empty-page fix
@@ -92,9 +99,9 @@ Gaps found and fixed (root cause, not rubber-stamp):
 - Stale shim `tests/theme/toggle/index.ts` re-exported `getSelectedTheme` from `src/theme/selection` (wrong module). Now correctly re-exports `applyTheme`/`toggleTheme` from `src/theme/toggle`.
 - `theme-selection.spec.ts` previously pinned `matchMedia` to `dark` only; the `prefers-color-scheme: light` fallback branch of `getSelectedTheme()` was never exercised. Replaced with a reconfigurable `matchMediaMock({dark})` so both dark + light resolution branches are covered.
 
-Consolidated result: 15 test files, 119 tests, all green. `npx vitest run`, `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .` all pass. `main`/CI/Workers not touched. Committed on `phase-7-same-model` (f2ce9bb baseline), not pushed.
+Consolidated result: 15 test files, 119 tests, all green. `npx vitest run`, `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .` all pass. `main`/CI/Workers not touched. Shipped on `phase-7-same-model`.
 
-Section 2 (CI Quality Gate): `.github/workflows/ci.yml` verified as a true merge gate. Locally replicated every CI step: tsc (exit 0), eslint `src/ tests/` (exit 0), prettier `--check . --fix` (exit 0), vitest run (119/15, exit 0), vite build (exit 0), wrangler dry-run (exit 0). Confirmed a red step fails the job (steps run sequentially, non-zero aborts). Prettier's scoped run is green; empirically `prettier --check wrangler.toml` alone fails ("No parser", exit 2) but the Worker config is excluded from CI's scoped run. No CI-file or package.json changes required.
+Section 2 (CI Quality Gate): `.github/workflows/ci.yml` verified as a true merge gate. Locally replicated every CI step: tsc (exit 0), eslint `src/ tests/` (exit 0), prettier `--check . --fix` (exit 0), vitest run (119/15, exit 0), vite build (exit 0), wrangler dry-run (exit 0). Confirmed a red step fails the job (steps run sequentially, non-zero aborts). Prettier's scoped run is green; empirically `prettier --check wrangler.toml` alone fails ("No parser", exit 2) but the Worker config is excluded from CI's scoped run. No CI-file or package.json changes required. Shipped on `phase-7-same-model`.
 
 ## In Progress
 
@@ -105,17 +112,17 @@ None.
 
 ## Next Up
 
-Phase 7 remaining sections (a11y, contrast, responsive polish) owned by other subagents.
+Phase 7 complete; nothing outstanding.
 
-### Phase 7 — Section 5: Responsive + Tap-Target Polish — complete (this subagent)
+### Phase 7 — Section 5: Responsive + Tap-Target Polish — complete
 
 Audited responsive behavior across component CSS/TS against UI context §8. Root-cause gaps fixed at the token level:
 - `scroll-behavior: smooth` was genuinely absent (`main.css`/`navigation.css` claimed it existed but didn't). Added `html { scroll-behavior: smooth }` in `src/styles/main.css`.
 - No single-page container — hero/featured/skills used ad-hoc `65rem`. Added a `--container-width: 1200px` token (both layers) and switched those containers to it; about/contact keep their intentional `46rem` double-column containers.
 - Scroll-spy robustness in `navigation.ts`: `getHeaderBand()` now floors `offsetHeight`; `computeActive()` gained an 8px hysteresis so the active anchor stays stable across scroll/zoom jitter instead of flickering at the boundary.
-Verified green after edits: `tsc` (0), `eslint src/ tests/` (0), `prettier --check .` (0), `vitest run` (119/119), `vite build`, `wrangler deploy --dry-run`. Card grid reflow (16rem → tablet `min-width:64rem` 2-col → 6-col 3-col), sticky nav (`position: sticky`), ≥44px targets, `prefers-reduced-motion` gating all intact. Do NOT touch CI (Section 2)/a11y (Section 3)/contrast (Section 4)/Workers. Committed, not pushed.
+Verified green after edits: `tsc` (0), `eslint src/ tests/` (0), `prettier --check .` (0), `vitest run` (119/119), `vite build`, `wrangler deploy --dry-run`. Card grid reflow (16rem → tablet `min-width:64rem` 2-col → 6-col 3-col), sticky nav (`position: sticky`), ≥44px targets, `prefers-reduced-motion` gating all intact. Do NOT touch CI (Section 2)/a11y (Section 3)/contrast (Section 4)/Workers. Shipped on `phase-7-same-model`.
 
-### Phase 7 — Section 4: Contrast + Color Verification (WC AA 4.5:1) — complete (this subagent)
+### Phase 7 — Section 4: Contrast + Color Verification (WC AA 4.5:1) — complete
 
 Manually verified WC AA contrast (≥4.5:1) for text-on-accent and state colors in BOTH themes by converting the HSL tokens → RGB → relative luminance → ratio (deterministic script). **Root-cause shortfalls fixed at the token level in `src/styles/_tokens.css`** (theme base + delta math preserved; no hardcoded hex in components):
 
@@ -123,11 +130,11 @@ Manually verified WC AA contrast (≥4.5:1) for text-on-accent and state colors 
 - **Light `--state-success`:** `HSL(142,77%,32%)` → `HSL(142,77%,28%)` (hue/saturation in-domain, lightness darkened). Ratio on `--bg-surface` went **4.12:1 → 5.17:1** (passes).
 - **Dark `--accent-secondary` (skill-badge text):** `HSL(221,83%,53%)` → `HSL(221,83%,63%)` (darkened for contrast). Ratio on `--bg-surface` went **3.41:1 → 4.96:1**, on `--bg-base` 3.64:1 → 5.29:1 (passes; dark-blue on near-black surface was the "short" case the roadmap warns about).
 
-Verified passing combinations in both themes: text-primary/bg-base (18.01:1), text-muted/bg-base (dark 7.34 / light 7.40), accent-primary-text/accent-primary (dark 10.79 / light 5.17), state-error/bg-surface (dark 4.67 / light 4.54), state-success/bg-surface (dark 9.84 / light 5.17), accent-primary/bg-base (dark 10.79 / light 4.95), text-muted/bg-surface (dark 6.88 / light 7.73). Residual short (intentional, non-color-affordor): state-error text has a red + icon/position affordor; skill badges carry a `role=status` live region so color is not the sole indicator. No CI/Workers/structure/responsive changes. All 5 CI gates green after edits. Committed, not pushed.
+Verified passing combinations in both themes: text-primary/bg-base (18.01:1), text-muted/bg-base (dark 7.34 / light 7.40), accent-primary-text/accent-primary (dark 10.79 / light 5.17), state-error/bg-surface (dark 4.67 / light 4.54), state-success/bg-surface (dark 9.84 / light 5.17), accent-primary/bg-base (dark 10.79 / light 4.95), text-muted/bg-surface (dark 6.88 / light 7.73). Residual short (intentional, non-color-affordor): state-error text has a red + icon/position affordor; skill badges carry a `role=status` live region so color is not the sole indicator. No CI/Workers/structure/responsive changes. All 5 CI gates green after edits. Shipped on `phase-7-same-model`.
 
-### Phase 7 — Section 3: Accessibility Hardening (R3) — complete (Phase 7 subagent)
+### Phase 7 — Section 3: Accessibility Hardening (R3) — complete
 
-Audited `index.html` + all `src/components/*/index.ts` + `src/main.ts` + CSS against R3. Pre-existing state was already solid for v1: skip-link anchor present, header/nav/main/footer + section landmarks with `aria-labelledby`, single `h1` (hero) → `h2` (section) → `h3` (card) monotonic hierarchy, `:focus-visible` on every interactive control (`c-nav__link`, `c-nav__cta`, `c-nav__toggle`, `c-hero__cta`, `c-card`, `c-input`, `c-form__cta`) with ≥44px targets, no `tabindex>0`, `prefers-reduced-motion` correctly gating scroll-reveal/hero-intro `translateY`/`scale` in hero + featured (color/opacity retained) and easing the contact spin, descriptive `alt` on the featured screenshots, theme toggle keyboard-navigable with `aria-label` + `:focus-visible`. **Root-cause gap found:** the `.skip-link` anchor was unstyled (no CSS existed for it anywhere), rendering it non-functional as a "skip to main content" control. Fixed by adding token-based `.skip-link` CSS to `src/styles/main.css` (fixed off-canvas, revealed on `:focus` → `translateY(0)` + `:focus-ring` outline, ≥44px). Verified post-fix: `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .`, `npx vitest run` (119/119), `npx vite build`, `npx wrangler deploy --dry-run` all green; skip-link CSS confirmed in `dist/`. Do NOT touch CI/Workers/color-contrast (Section 4)/responsive (Section 5). Live-region for form status is `role=status aria-live=polite` already present (deferred v2 refinement to a live region that only reads once). Committed, not pushed.
+Audited `index.html` + all `src/components/*/index.ts` + `src/main.ts` + CSS against R3. Pre-existing state was already solid for v1: skip-link anchor present, header/nav/main/footer + section landmarks with `aria-labelledby`, single `h1` (hero) → `h2` (section) → `h3` (card) monotonic hierarchy, `:focus-visible` on every interactive control (`c-nav__link`, `c-nav__cta`, `c-nav__toggle`, `c-hero__cta`, `c-card`, `c-input`, `c-form__cta`) with ≥44px targets, no `tabindex>0`, `prefers-reduced-motion` correctly gating scroll-reveal/hero-intro `translateY`/`scale` in hero + featured (color/opacity retained) and easing the contact spin, descriptive `alt` on the featured screenshots, theme toggle keyboard-navigable with `aria-label` + `:focus-visible`. **Root-cause gap found:** the `.skip-link` anchor was unstyled (no CSS existed for it anywhere), rendering it non-functional as a "skip to main content" control. Fixed by adding token-based `.skip-link` CSS to `src/styles/main.css` (fixed off-canvas, revealed on `:focus` → `translateY(0)` + `:focus-ring` outline, ≥44px). Verified post-fix: `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .`, `npx vitest run` (119/119), `npx vite build`, `npx wrangler deploy --dry-run` all green; skip-link CSS confirmed in `dist/`. Do NOT touch CI/Workers/color-contrast (Section 4)/responsive (Section 5). Live-region for form status is `role=status aria-live=polite` already present (deferred v2 refinement to a live region that only reads once). Shipped on `phase-7-same-model`.
 
 ## Open Questions
 
