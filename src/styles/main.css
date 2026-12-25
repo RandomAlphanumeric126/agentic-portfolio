@@ -28,3 +28,32 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Single scroll container anchors smooth scrolling for anchor jumps (scroll-spy CTAs). */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Skip link: hidden off-canvas, revealed on keyboard focus so a screen-reader / keyboard
+ * user can jump straight to the <main> landmark (#app). Token colors, ≥44px target. */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: var(--space-3) var(--space-5);
+  min-height: 44px;
+  min-width: 44px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--accent-primary);
+  border-radius: var(--radius-md);
+  transform: translateY(-100%);
+  transition: transform var(--transition-default) var(--easing);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

@@ -14,7 +14,7 @@
 
 .c-featured__wrap {
   width: 100%;
-  max-width: 65rem; /* lone container exception on v1 (no container token yet) */
+  max-width: var(--container-width);
   margin-inline: auto;
 }
 

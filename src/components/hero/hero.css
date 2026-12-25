@@ -1,8 +1,8 @@
 /* Hero section — Phase 5 (co-located with src/components/hero/hero.ts).
  *
  * Tokens only: color / spacing / radius / typography / motion read via var(--token);
- * no raw hex or ad-hoc numbers where a token exists. Container max-width is the lone
- * exception on v1 (no container token yet).
+ * no raw hex or ad-hoc numbers where a token exists. Container max-width reads the shared
+ * `--container-width` token (1200px, single-page, centered).
  *
  * Hero intro = fade + translateY up, 250ms / var(--easing), applied to the root (c-hero).
  * prefers-reduced-motion → drops the translateY and keeps the fade.
@@ -22,7 +22,7 @@
 
 .c-hero__inner {
   width: 100%;
-  max-width: 65rem;
+  max-width: var(--container-width);
   display: flex;
   flex-direction: column;
   gap: var(--space-6);

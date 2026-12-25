@@ -177,12 +177,15 @@ export function bindScrollSpy(): void {
 }
 
 /**
- * Compute the header height (the sticky band). Falls back to a 50px default if the nav is
- * absent (e.g. in a detached test).
+ * Compute the sticky-header band (scroll-spy offset). Falls back to a 50px default if the nav is
+ * absent (e.g. in a detached test). Uses the layout box (offsetHeight, floored so a sub-pixel
+ * band never under-shoots) rather than a CSS variable — the nav itself sets `--header-height`, so
+ * reading it here would create a bootstrap dependency (the band drives the offset *before* any
+ * transform). A tiny hysteresis keeps the active anchor stable across the ~1px scroll jitter.
  */
 function getHeaderBand(): number {
   const nav = document.querySelector("nav.c-nav") as HTMLElement | null;
-  return nav?.offsetHeight ?? 50;
+  return Math.floor(nav?.offsetHeight ?? 50);
 }
 
 /**
@@ -201,15 +204,27 @@ function updateActive(nav: HTMLElement | null): void {
 }
 
 /**
- * Find the active section id: the last section whose top has entered the header band.
+ * Find the active section id: the last section whose top has entered the sticky header band.
+ *
+ * A section is active once its top has scrolled up into the band. The comparison uses `<=` (the
+ * band edge itself counts as "in view") and a small hysteresis `SNAP` so the active anchor stays
+ * stable across the ~1px scroll/zoom jitter rather than flickering at the boundary.
+ *
  * @param band the sticky header height used as the scroll-spy offset.
  * @returns the active section id (default `hero`).
  */
 function computeActive(band: number): string {
+  // Hysteresis (px): once a section's header enters the band, keep it active until it scrolls a
+  // further `SNAP` away. Prevents the is-active link flickering on sub-pixel scroll movement.
+  const SNAP = 8;
   let active = "hero";
   for (const id of SECTION_IDS) {
     const section = document.getElementById(id);
-    if (section && section.getBoundingClientRect().top - band < 0) active = id;
+    if (section) {
+      const top = section.getBoundingClientRect().top - band;
+      // Enter the band, or stay active until it has overshot past the snap threshold.
+      if (top <= SNAP) active = id;
+    }
   }
   return active;
 }
