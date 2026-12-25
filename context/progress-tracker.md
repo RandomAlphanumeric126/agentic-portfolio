@@ -74,6 +74,9 @@ Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (89 tests / 12
 
 None.
 
+### Dead `src/index.css` — resolved (removed)
+`src/index.css` was a dead file (verified un-imported via `grep -rn "index.css" src/ tests/ index.html public/ context/ docs/ .github/` → 0 matches). Only `src/styles/main.css` is wired (via `src/main.ts:1` `import "./styles/main.css"` + `index.html:91` `/src/styles/main.css`). Per the decision rule (cleaner than a speculative rewire), it was `git rm`'d rather than wired. `dist/` build artifacts left out of scope. Verified after: `tsc`, `vitest`, `prettier`, `eslint` all green.
+
 ### HSL Shade Math — built + tested by the real module
 
 `src/utils/hsl-shade-math.ts` stub bodies now carry real, spec-correct logic: `shiftLightness` shifts lightness and clamps to 0–100; `resolveShade` resolves the theme base (`"dark"` → `HSL(240,15%,8%)`, `"light"` → `HSL(60,9%,98%)`) and applies the role delta (surface +3/border +11 on dark; surface +2/border −14 on light) to the lightness channel; `hslShade` parses an `hsl(h, s%, l%)` string into a real `Hsl` (identity on components). The suite `tests/hsl-shade-math/hsl-shade-math.spec.ts` now imports from `src/` (9 tests, green) exercising `shiftLightness`/`resolveShade`/`hslShade`. Shim `tests/hsl-shade-math/index.ts` redirects re-exports to `src/`. Verified: tsc, eslint, prettier, vitest all green.
