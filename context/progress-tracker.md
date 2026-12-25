@@ -4,24 +4,29 @@
 
 Phase 6 — Contact Form & Workers API (complete).
 
+> **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
+
 ## Goal
 
 All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
+> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is now in CI as a final verification of the shipped Cloudflare Pages bundle (R2 "build is always green") — added after vitest run. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
 
 ## Completed
 
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.
 - Source exports: src/utils/hsl-shade-math.ts; src/utils/index.ts; src/theme/fowt.ts; src/theme/index.ts; src/theme/selection.ts; src/theme/toggle.ts; src/form/validation.ts; src/form/form-client.ts; src/components/contact/contact.ts.
-- Spec imports point at .ts test-shim index files (./index.ts), not src.
+- Spec imports point at .ts test-shim index files (./index.ts), not src. HSL suite moved OFF the shim onto `src/utils/hsl-shade-math.ts` (real delta math); shim `tests/hsl-shade-math/index.ts` now re-exports from `src/`.
 - No unused parameters left in hslShade / resolveShade / shiftLightness.
-- FowtTheme type defined in src/theme/fowt.ts.
+- FowtTheme type defined in src/theme/fowt.ts as `{ name: "light" | "dark"; role: "nav" | "editor" | "modal" }` (name widened from `string` to `light | dark`).
 - eslint: 0 errors (src + tests + workers; dist/ build artifacts excluded from the gate).
 - prettier: 0 warnings.
 - tsc: 0 errors.
-- vitest: 89 tests across 12 files, all passing.
+- vitest: 90 tests across 12 files, all passing.
 - vite build: 0 errors.
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
 - Feature branch: phase-6-same-model; main is origin/main. Not merged.
+- **SEO `lastmod` static fixture (Phase 2, §3.5 Minor):** `public/sitemap.xml` `lastmod` is a single deploy-set value (not regenerated at build). Source comment at lines 11–17 now documents it as a shared fixture across all 7 `<url>` entries; value `2026-12-19`. See `detail-07` ticket.
+```
 
 ### Build / DevOps — Live Server MIME-type empty-page fix
 
@@ -30,10 +35,19 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - Fix: set `base: "./"` in `vite.config.ts` (emits relative `./assets/...` paths that resolve against `dist/index.html`'s own directory) and changed the Vite entry point in `index.html` line 120 from `/src/main.ts` to `./src/main.ts` for consistency.
 - Verified `npx vite build` regenerates `dist/index.html` with `src="./assets/index-D6hHp2uP.js"` and `href="./assets/index-LUO6hkCR.css"`; both files exist in `dist/assets/` and serve 200 OK with correct `text/javascript` / `text/css` content types when Live Server-served from `dist/`.
 
+### Phase 3 — Theme System (built)
+
+- `src/theme/selection.ts` — real `getSelectedTheme()`: reads `window.matchMedia("(prefers-color-scheme: dark)")`, `dark` → `"dark"` else `"light"`, `role: "nav"`.
+- `src/theme/toggle.ts` — real `applyTheme(theme)` sets `html[data-theme]` + persists `localStorage["theme"]` (try/catch), and `toggleTheme()` flips the current scheme.
+- `src/theme/fowt.ts` — `getFowtTheme()` resolves `localStorage["theme"]` (valid `light|dark`) with a system `prefers-color-scheme` fallback; new `bindInitialTheme()` no-flash bootstrap sets `html[data-theme]`.
+- `src/theme/index.ts` — re-exports the real functions (`export type` + `export *`).
+- `index.html` line 26 — the synchronous no-theme-injection inline `<script>` replaced the FOWT comment (R5, no flash before first paint).
+- Tests moved onto `src/theme/`: `tests/theme/theme-selection.spec.ts` asserts real return shape; added `tests/theme/toggle.spec.ts` (real `applyTheme`/`toggleTheme` with minimal node shims) and `tests/theme/fowt.spec.ts` (real `getFowtTheme`/`bindInitialTheme` with minimal node shims). `tests/theme/index.test.ts` + shims (`selection/`, `toggle/`) now point at `src/`.
+
 ### Phase 4 — Content Model (data-driven)
 
 - Contract: src/types/project.ts — `export type Project` (`id`, `screenshots: string[]`, `title`, `description`, `tech: string[]`, optional `liveUrl?`, `repoUrl?`) plus optional `CardLink = "live" | "repo" | "none"` union.
-- Data store: src/data/projects.json — CMS root `{ "projects": Project[] }`, 2 placeholder projects (`agentic-portfolio`, `some-example`), relative screenshot paths `assets/screenshots/<id>.png`.
+- Data store: src/data/projects.json — CMS root `{ "projects": Project[] }`, 2 projects (`agentic-portfolio` real, `some-example` marked `"placeholder": true`), relative screenshot paths `assets/screenshots/<id>.png`. The `some-example` entry is a structural placeholder (data-driven card demo); real content lands in Phase 5 (§3.4 Minor).
 - Screenshot assets: assets/screenshots/agentic-portfolio.png + assets/screenshots/some-example.png (valid 640×360, 16:9).
 - Test-first suite: tests/data/projects.spec.ts validates projects.json conforms to Project; 6 test files / 11 tests, green.
 - Gate: JSON-vs-Type contract stays in sync (R1, R4, R6).
@@ -49,7 +63,7 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 Built test-first, 5 ordered waves, then consolidated into one green Vitest run (89 tests / 12 files). The sub-path gate is: validation logic (pure) → Worker endpoint → front-end client → Worker config → DOM wiring.
 
 - Wave 1 — `src/form/validation.ts` (test-first, Phase 6 start). Pure form-logic module reused by the Worker (server side) and the front-end client. Exports `parseContactJSON` (malformed JSON → typed 400, never throws; non-object JSON also 400), `validateContact` (required name/email/message, fail-fast name→email→message, email a real address via isEmailAddress), `generateSubject` (deterministic priority: explicit `subject` → `name` → `email` → "New Contact"), and types `Status` (`"success" | "error"`), `ContactInput` (all fields optional at the boundary), `ContactValidationResult` (`{ status, httpStatus, message }`). Named export helpers over a validate entrypoint; `verbatimModuleSyntax` (import type for types, import for values), no `any`, unknown-at-boundary narrowed by type guards. `tests/form/validation.spec.ts` — 34 tests.
-- Wave 2 — `workers/form.ts` — Cloudflare Workers `/api/contact` endpoint. Consumes the validation module; re-validates the JSON body at the boundary before any logic; generates `subject` deterministically; returns `{ status, message?, httpStatus }`. Maps HTTP methods: non-POST → 405, invalid payload → 400, unhandled → 500 + error shape; 200 on success. `ContactResponse` interface exported from here is the shared contract.
+- Wave 2 — `workers/form.ts` — Cloudflare Workers `/api/contact` endpoint. Now real (Phase 7): `handleContact` parses + validates the JSON body via `parseContactJSON`/`validateContact` (typed 400 on malformed / invalid payload, never a throw), generates `subject` deterministically via `generateSubject`, and returns `{ status, message?, subject, httpStatus }`; `json()` sets the Response status. Maps HTTP methods: non-POST → 405, invalid payload → 400, valid → 200. `ContactResponse` interface exported from here is the shared contract (`subject` added). `tests/workers/form.spec.ts` — 11 tests (buildable stub was built + tested; runs in node env, real `Request`/`Response` globals).
 - Wave 3 — `src/form/form-client.ts` — front-end Workers client for `/api/contact`. Pure `mapWorkerResponse(response): FormState` `switch` over `response.status` (`case "success"` → success, `default:` → generic error) — the tested rail. `applyState(form, state)` toggles the three state classes on the `<form>` root (is-loading / is-success / is-error), isolating them so exactly one is active (removes the non-active three, sets the target — no stale class lingers). `submitContact(form, data)` orchestrates: fail-fast client-side validation via `parseContactJSON` (coerces malformed input into a typed 400 before POST), set loading, `fetch` POST to `/api/contact`, map response via `mapWorkerResponse`, toggle classes; network/unparseable-failure caught → generic error. No email-gateway logic (deferred to the Worker). `tests/form/state-mapper.spec.ts` — 7 tests (success/error/500, no widening; applyState state isolation, no stale class). Runs in `node` environment (no DOM).
 - Wave 4 — `wrangler.toml` — Worker config (buildable/editable feature, not protected). `name = "agentic-portfolio"`, `main = workers/form.ts`, `minify`, `compatibility_date` (2024-10-23), `/api/contact` + `/api/contact/*` routes, `[vars]` email-gateway placeholders (EMAIL_DESTINATION, SMTP_USER, SMTP_PASSWORD, AWS_SES_REGION) with `[secrets]` slot documented/deferred (`wrangler secret put` at build phase), `[pages]` auto-deploy seam. `wrangler deploy --dry-run` green.
 - Wave 5 — `src/components/contact/contact.ts` — `attachFormSubmit(form)` wires `submitContact` to the `<form>` root via a single `submit` listener (preventDefault, collect the four field values by id, build JSON payload, hand to `submitContact` which owns validation + class toggling). `mount()` calls `attachFormSubmit` after the form is built. Self-contained + unit-testable. `tests/contact/form-wiring.spec.ts` — 4 tests.
@@ -59,6 +73,13 @@ Gate: all 7 tooling gates green — tsc, eslint, prettier, vitest (89 tests / 12
 ## In Progress
 
 None.
+
+### Dead `src/index.css` — resolved (removed)
+`src/index.css` was a dead file (verified un-imported via `grep -rn "index.css" src/ tests/ index.html public/ context/ docs/ .github/` → 0 matches). Only `src/styles/main.css` is wired (via `src/main.ts:1` `import "./styles/main.css"` + `index.html:91` `/src/styles/main.css`). Per the decision rule (cleaner than a speculative rewire), it was `git rm`'d rather than wired. `dist/` build artifacts left out of scope. Verified after: `tsc`, `vitest`, `prettier`, `eslint` all green.
+
+### HSL Shade Math — built + tested by the real module
+
+`src/utils/hsl-shade-math.ts` stub bodies now carry real, spec-correct logic: `shiftLightness` shifts lightness and clamps to 0–100; `resolveShade` resolves the theme base (`"dark"` → `HSL(240,15%,8%)`, `"light"` → `HSL(60,9%,98%)`) and applies the role delta (surface +3/border +11 on dark; surface +2/border −14 on light) to the lightness channel; `hslShade` parses an `hsl(h, s%, l%)` string into a real `Hsl` (identity on components). The suite `tests/hsl-shade-math/hsl-shade-math.spec.ts` now imports from `src/` (9 tests, green) exercising `shiftLightness`/`resolveShade`/`hslShade`. Shim `tests/hsl-shade-math/index.ts` redirects re-exports to `src/`. Verified: tsc, eslint, prettier, vitest all green.
 
 ## Next Up
 

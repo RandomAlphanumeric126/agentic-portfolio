@@ -18,6 +18,7 @@
     {
       "id": "some-example",
       "title": "Example Project",
+      "placeholder": true,
       "screenshots": ["assets/screenshots/some-example.png"],
       "description": "Placeholder project demonstrating the data-driven card model; real content lands in Phase 5.",
       "tech": ["Example", "Placeholder"],

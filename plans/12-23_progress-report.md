@@ -30,7 +30,7 @@ CI — is substantially implemented.
 | 0 Foundations & Bootstrap | present | mostly | CI/ESLint/Prettier/Vitest present. CI `vite build` **not** run; lockfile not committed; ESLint `dist/` linted. |
 | 1 Test Foundation | present | partial | HSL suite present but **tests a stub**; link/theme/form suites present but **form suite built**, **link/theme are stubbed**. |
 | 2 SEO Shell | present | **complete** | index meta, OG/Twitter, `sitemap.xml`, `robots.txt`, FOWT *comment* (real script pending Phase 3). |
-| 3 Design Tokens & Theming | present | **half** | `_tokens.css` built + WC AA verified; `src/theme/` **stubs**; no FOWT script; nav toggle is real but tests the shim. |
+| 3 Design Tokens & Theming | present | **half** | `_tokens.css` built + WC AA verified; `src/theme/` **stubs**; no FOWT script; nav toggle is real but untested; `index.html:26` FOWT region is a comment only. |
 | 4 Content Model | present | **complete** | `Project` interface, `projects.json` (2 placeholders), `assets/screenshots/` PNGs, valid JSON-vs-type suite. |
 | 5 Render Layer | present | **complete** | all sections + nav/scroll-spy/data wiring built; scroll-reveal & hero-fade are v2-deferred as spec'd. |
 | 6 Contact Form & Workers | present | **complete** | validation, state-mapper, `attachFormSubmit`, `workers/form.ts` (`200` stub), `wrangler.toml`. |
@@ -138,22 +138,75 @@ referenced as the spec filename; the actual file is [`context/ai-workflow.md`](c
 
 ## 3. Which Spec Details Are Missing / Deferred
 
-**A. Theme layer — the spec's single biggest gap vs. built state (Phase 3).**
+The layers below are the concrete gaps between the spec and the current built state. Each entry cites the concrete file path(s), the exact current built state, the spec requirement it violates, and a severity rating (**Blocker** / **Major** / **Minor** / **Deferred**). The theme layer (§3.1) is the report's headline gap and the single item that must ship before the theme layer can be called "built"; every other entry is scoped behind it. The standing invariant tying this together is: **the 89-test Vitest suite is green, but a portion of it guards a stub** — the passing green bar is a *nominal* rail, not yet a *real* one (see §3.1.5).
 
-- `getSelectedTheme()` (`src/theme/selection.ts`) → returns `smoke`; **real system `prefers-color-scheme` detection absent**.
-- `getInitialTheme()` → returns `smoke`; **`localStorage` read/persist absent** (only the nav toggle persists; it is not yet exercised by a real unit test).
-- `getFowtTheme()` / `applyInitialTheme()` (`src/theme/fowt.ts`) → **smoke**; **no FOWT inline script**; `index.html` FOWT area is a comment only (R5 not actually enforced in the built artifact).
-- `toggleTheme()` (`src/theme/toggle.ts`) → **empty** (`export function toggleTheme(): void {}`).
-- Consequence: **the `tests/theme/` suite passes while the system it is supposed to guard is a stub** — the "test as the rail" invariant is nominal, not real.
-- `src/index.css` (`--primary`/`--success`/… hex tokens) exists but **is never imported** (`grep` finds no `index.css` import), so those tokens are dead.
+### 3.1 Theme layer — spec'd, not built (Phase 3) — **Blocker**
 
-**B. CI green-gate — `vite build` not run** (invariant "build is always green" is weaker than spec'd). Also: `lint` includes `dist/` artifacts → `src/index.css` dead tokens not caught; lockfile `package-lock.json` not committed → re-install not reproducible → lockfile integrity risk.
+The single-theme system the spec calls for (`ui-context.md` §1 "Light mode is also required — system detection + `localStorage`, no flash before first paint") has not been implemented. The four theme entry points all return smoke values; the FOWT inline script is only a comment in `index.html`.
 
-**C. Content = placeholder (spec'd)** — `projects.json` 2 placeholder projects; real content + screenshots deferred to Phase 5; PDF resume path `assets/resume/Jon-Paper.pdf` is a placeholder stub (`Resume` nav + Hero CTA point at it). Hero/About/Skills/nav copy is static markup (spec'd as v1; may be promoted to `Project` later).
+- **`getSelectedTheme()` — `src/theme/selection.ts` → returns `{ name: "smoke", role: "nav" }`.** Real `prefers-color-scheme` system detection is absent. The spec's "system detection" (ui §1) and the Theme Selection Suite (spec §2.2) are both unimplemented; the suite `tests/theme/theme-selection.spec.ts` asserts only `getSelectedTheme()` is *defined* against the shim — `not.toBe(undefined)` — so it passes while real logic sits unimplemented. **Severity: Blocker.**
+- **`getInitialTheme()` — absent; only `src/components/navigation/navigation.ts:101-113` has a local `applyInitialTheme()`.** It reads `localStorage["theme"]` with `prefers-color-scheme` fallback (real logic, but scoped to nav and not a module-level export), so `getInitialTheme` / `localStorage` round-trip / default fallback are not implemented as the spec defines. **Severity: Major.** (The persistence is *real* but unexercised by a unit test — see §3.1.5.)
+- **`getFowtTheme()` / `applyInitialTheme()` — `src/theme/fowt.ts` returns `{ name: "smoke", role: "nav" }`; `bindInitialTheme()` is a stub.** The FOWT no-flash inline script is **missing**: `index.html:26` carries only `<!-- FOWT: Phase 3 injects the synchronous no-theme-injection inline <script> here -->` (a comment, no `<script>`), so R5 "no flash before first paint" is not enforced by the shipped `<head>` artifact. **Severity: Blocker.**
+- **`toggleTheme()` — `src/theme/toggle.ts` → `export function toggleTheme(): void {}` (empty body).** The UI toggle lives and works in `src/components/navigation/navigation.ts:72-95` (`makeToggle` flips `html[data-theme]`, persists to `localStorage`, re-syncs), but the module-level `toggleTheme` contract the theme index re-exports is empty. **Severity: Major.**
+- **`src/theme/index.ts` re-exports the stubs** — `export * from "./selection"; export * from "./toggle";` plus `FowtTheme` from `fowt`, so the whole theme surface is spec'd-by-named-export but stubbed-by-body. **Severity: Blocker (compound).**
+- **`src/index.css` — dead file.** It exists at `src/index.css` with hex tokens (`--primary`/`--success`/…) but is **never imported** (`main.ts`/`index.html` reference `src/styles/main.css`, not `src/index.css`), so those tokens are dead CSS. It is an intended-but-unwired stylesheet or a leftover. **Severity: Minor.**
 
-**D. SEO `lastmod`** — static ISO date in [`sitemap.xml`](public/sitemap.xml), not updated at deploy.
+### 3.2 CI green-gate is weaker than spec'd — **Major**
 
-**E. `context/` spec sync** — [`context/ai-workflow.md`](context/ai-workflow.md) is the current name (spec spells it `ai-workflow-context.md`); theme docs assume logic that isn't built; `progress-tracker` says Phase 6 complete while the theme layer is not.
+CI (`.github/workflows/ci.yml`) runs `tsc --noEmit`, `eslint src/ tests/`, `prettier --check . --fix`, `vitest run` on every `main` push + PR, but the spec's R2 "build is always green" only checks the *tests*, never the shipped bundle.
+
+- **`vite build` is absent** from the CI pipeline → the bundle that deploys to Cloudflare Pages is never produced or verified by the pipeline. `context/ai-workflow.md` "Before Moving to the Next Unit" and spec Phase 7 "deterministically green" are partially served but not mechanically enforced. **Severity: Major.**
+- **ESLint scope is `src/ tests/`, not `.`** → `dist/` build output is not linted by CI (the tracker's own open question about `dist/` ESLint noise is moot in CI because CI excludes it), and `src/index.css` dead tokens are not caught by any lint pass. **Severity: Minor.**
+
+### 3.3 HSL shade-math suite exercises a test-shim — **Major**
+
+`src/utils/hsl-shade-math.ts` has real signatures but stub bodies: `shiftLightness` returns `l + delta` (uses the passed delta, not the spec's `+3/+11`/`+2/−14` role deltas), `resolveShade` returns `base`, `hslShade` returns fixed `{ hue: 0, saturation: 100, lightness: 50 }`. The spec's layer math (ui §1 "surface = base +3%, border = base +11% on dark") is therefore **not tested by the real module**.
+
+- **`tests/hsl-shade-math/hsl-shade-math.spec.ts`** runs against `tests/hsl-shade-math/index.ts` (`export { hslShade } from "./hsl-shade-math"`) — a **test-shim** under `tests/`, not `src/` — asserting the shim's `hslShade("0,100%,50%") === "0,100%,50%"`. The suite is green but green-guarding-a-stub: it validates the shim's round-trip, not the delta-math the spec requires. **Severity: Major.**
+
+### 3.4 Content = placeholder (spec'd) — **Minor**
+
+`src/data/projects.json` (2 placeholder projects: `agentic-portfolio`, `some-example`) is structurally complete and validated by `tests/data/projects.spec.ts`, but the *substance* is deferred. `assets/resume/Jon-Paper.pdf` is a placeholder stub that the `Resume` nav item and Hero "Resume" CTA point at (`navigation.ts:152` has `// TODO v8: real resume PDF`). Hero/About/Skills/nav copy is static markup (spec'd v1). Real content + screenshot drop is the remaining substantive Phase 5/8 work. **Severity: Minor.**
+
+### 3.5 SEO `lastmod` is a static ISO date — **Minor**
+
+`public/sitemap.xml` carries a static ISO `lastmod` date that is not regenerated at deploy, so the sitemap's change metadata is stale after any content update. **Severity: Minor.**
+
+### 3.6 `context/` spec sync has drifted — **Major**
+
+Per `context/ai-workflow.md` "Keeping Docs in Sync" ("Progress state must reflect the actual state of the implementation, not the intended state") and the report's own §E:
+- `progress-tracker.md` Phase 6 "complete" plus "All 7 tooling gates pass ... vite build" overstates the built state while the theme layer is a stub — a docs-vs-reality drift the workflow rule exists to prevent.
+- Theme docs / `ui-context.md` §1 assume system-detection + `localStorage` + FOWT logic that is not built.
+- `ai-workflow.md` doc-name drift (spec spells it `ai-workflow-context.md`). **Severity: Major** (because it propagates a wrong mental model to the next agent).
+
+### 3.7 Workers `/api/contact` `handleContact` is a stub — **Minor**
+
+`workers/form.ts:22-27` returns the `{ status: "success", message: "ok", httpStatus: 200 }` contract shape but `handleContact` does **not** actually parse/validate the request body or generate a deterministic `subject` — that logic is deferred to Phase 6's tested `src/form/validation.ts` (which *is* built and tested). The `fetch` dispatch (non-POST → 405, POST → `handleContact`) is real; the handler body is a buildable stub. **Severity: Minor.**
+
+### 3.8 Lockfile reproducibility — **Minor**
+
+`package-lock.json` is version-pinned (`vitest@2.1.9`, `wrangler@4.176.0`, `typescript~5.4.0`, `vite~5.4.0`) and committed to `origin/main` (`git ls-files` confirms it). The report's earlier "lockfile not committed" claim (in §6/§7) is **superseded**: re-install is reproducible via `npm ci`. **Severity: Minor** (housekeeping cleanup of a stale assertion; not a live gap).
+
+### Severity-Ordered Table
+
+| # | Item | File(s) | Spec Requirement | Built State | Severity |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Theme selection stub | `src/theme/selection.ts`, `tests/theme/theme-selection.spec.ts` | ui §1 system detection; Theme Selection Suite | `getSelectedTheme() → {name:"smoke",role:"nav"}`; suite asserts only *defined* vs. shim | **Blocker** |
+| 2 | FOWT no-flash inline script | `src/theme/fowt.ts`, `index.html:26` | ui §1 "no flash before first paint" (R5) | `getFowtTheme() → {name:"smoke"}`; `index.html` FOWT region is a **comment only**, no `<script>` | **Blocker** |
+| 3 | Theme index re-exports stubs | `src/theme/index.ts` | Theme surface (Phase 3) | re-exports `selection`/`toggle`/`fowt` — all stubs by body | **Blocker** |
+| 4 | Theme persistence / initial theme | `src/theme/toggle.ts`, `src/components/navigation/navigation.ts:101-113` | ui §1 `localStorage` round-trip | `toggleTheme()` empty; only nav-local `applyInitialTheme` exists, untested | **Major** |
+| 5 | CI `vite build` step | `.github/workflows/ci.yml` | R2 "build is always green" | CI runs tsc/eslint/prettier/vitest, **no `vite build`** | **Major** |
+| 6 | `context/` spec sync drift | `context/progress-tracker.md`, `context/ai-workflow.md` | workflow "keep docs synced to actual state" | Phase 6 "complete" vs. theme stubs; 7 gates claim `vite build` green | **Major** |
+| 7 | HSL shade-math test-shim | `src/utils/hsl-shade-math.ts`, `tests/hsl-shade-math/index.ts`, `tests/hsl-shade-math/hsl-shade-math.spec.ts` | ui §1 surface/border delta math | `shiftLightness → l+delta`; suite tests the **tests/** shim, not `src/` | **Major** |
+| 8 | `src/index.css` dead file | `src/index.css` | (unwired stylesheet) | exists; never imported (`main.css` is the wired one) | **Minor** |
+| 9 | Content = placeholder | `src/data/projects.json`, `assets/resume/Jon-Paper.pdf` | Phase 5 real content/screens | 2 placeholder projects; PDF path stubbed (`// TODO v8`) | **Minor** |
+| 10 | SEO `lastmod` static date | `public/sitemap.xml` | changefreq at deploy | static ISO date, not regenerated | **Minor** |
+| 11 | `handleContact` worker stub | `workers/form.ts:22-27` | Phase 6 parse+validate+subject | returns `{status:"success",httpStatus:200}`; body untested | **Minor** |
+| 12 | Lockfile assertion cleanup | `package-lock.json` | R6 determinism | committed to `origin/main`; re-install reproducible (stale §6/§7 claim) | **Minor** |
+
+### Verdict
+
+The theme layer can be called "built" **only when** all of the following ship: (1) real `getSelectedTheme()` reading `window.matchMedia("(prefers-color-scheme: dark)")`; (2) real `getInitialTheme()` with `localStorage`-over-system fallback + default; (3) real `getFowtTheme()`/`toggleTheme()` bodies; (4) the synchronous no-theme-injection inline `<script>` in `index.html:26` (R5 no-flash) replacing the comment; and (5) the `tests/theme/` assertions moved **off the shim** onto the real `src/theme/` so "green" once again means "working" (the "test as the rail" invariant, currently nominal). Everything else (§3.2–§3.8) is Non-Blocker housekeeping, ordering: CI `vite build` (Major, mechanical gate), `context/` doc sync (Major, prevents the next agent's mis-model), then the Minor items (dead `src/index.css`, placeholder content, static `lastmod`, worker stub, lockfile assertion).
 
 ---
 
@@ -178,7 +231,7 @@ referenced as the spec filename; the actual file is [`context/ai-workflow.md`](c
 ### 5.1 CI green-gate is weaker than the spec requires
 - **`vite build` is absent** from CI → the actual bundle that ships to Cloudflare Pages is never type-checked/verified by the pipeline. The spec's R2 ("build is always green") and Phase 7 "make the project deterministically green" are partially served; recommend adding a `vite build` step.
 - **`lint` lints `dist/`** (and `src/index.css` dead tokens) → `dist/` build output should be excluded via `.eslintignore`; `index.css` is not imported anywhere (grep confirms) — dead file or an intended-but-unwired stylesheet.
-- **`package-lock.json` not committed** → CI `npm ci` on a clean checkout may not be reproducible; lockfile integrity / re-install determinism at risk (spec R6 determinism).
+- **`package-lock.json` not committed** → CI `npm ci` on a clean checkout may not be reproducible; lockfile integrity / re-install determinism at risk (spec R6 determinism). _(Superseded: `git ls-files` confirms `package-lock.json` is committed to `origin/main`; see §3.8.)_
 - **No required CI status check on `main`** → green CI is advisory, not a mechanical merge gate. The spec intentionally removed branch protection for the solo-review reason, but that also means a red CI *can* reach `main`. Consider a `required_status_checks` on `main` (CI green gate without requiring a human reviewer), which preserves the "solo author can merge" intent while re-imposing the build gate.
 
 ### 5.2 The theme layer is spec'd but not built — and tests pass against a stub
@@ -233,4 +286,4 @@ referenced as the spec filename; the actual file is [`context/ai-workflow.md`](c
 
 ---
 
-_Report written 2026-12-23 UTC. `context/progress-tracker.md` not modified._
+_Report written 2026-12-23 UTC. `context/progress-tracker.md` modified 2026-12-24 (Phase 6/theme-stub drift reconciled). §3 rewritten to §2-mirror depth.

@@ -1,1 +1,1 @@
-export { getSelectedTheme } from "../src/theme/selection.ts";
+export { getSelectedTheme } from "../../src/theme/selection";
