@@ -38,6 +38,14 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 
 ### Deployment — 405 fix (Option A implemented)
 
+- **Cloudflare Pages deploy log fix** (Worker + Assets / Standalone Sites):
+  - **New problem (build log):** Pages build ran `npm run build` then **`npx wrangler deploy`** (Worker command) on `wrangler.toml` → `✘ [ERROR] Missing entry-point to Worker script or to assets directory`. The split had removed `main`/`[assets]` from `wrangler.toml`.
+  - **Root cause:** The Connector-driven Pages build runs plain `wrangler deploy` (not `wrangler pages deploy dist`). `wrangler deploy` needs a `main` (Worker) or `[assets]` (Standalone Sites) entry; `wrangler.toml` (now Worker-less) had neither.
+  - **Fix:** `wrangler.workers.toml` adds a `[assets] directory = "./dist"` section. This makes the Worker config deployable by plain `wrangler deploy` AND serves static pages (`/` `/about` …) from `dist/`.
+  - **Verified:** `wrangler dev -c wrangler.workers.toml` → `GET /` → **200** (text/html), `POST /api/contact` → **200**; `--dry-run` green.
+  - **Note:** `routes = [...]` moved **above** the `[secrets]` table header so TOML reads it as a top-level key; the "Unexpected fields in secrets" warning is gone.
+  - **Verified:** `npx tsc --noEmit` (0), `eslint src/ tests/ workers/` (0), CI `prettier --check . --fix` (0), `vitest run` (0), `npx wrangler deploy -c wrangler.workers.toml --dry-run` (0).
+  - `deploy.yml` still runs `pages deploy dist` + `deploy --config wrangler.workers.toml`.
 - **Action:** `wrangler.toml` rewritten as the **Pages** config (`[pages]`, `out_dir = dist`, no `main`). New `wrangler.workers.toml` holds the **Worker** (`main = "workers/form.ts"`, `routes` scoped to `/api/contact`, `[vars]`/`[secrets]` moved here).
 - **deploy.yml:** two `cloudflare/wrangler-action` steps — `pages deploy dist` (reads `wrangler.toml`, no Worker bundle) + `deploy --config wrangler.workers.toml` (Worker, /api/contact only).
 - **Why it works:** `wrangler pages deploy` reads `wrangler.toml` by default; without a `main` entry the Pages build no longer bundles `_worker.js`, so a browser GET to `/` serves `index.html` (200).

@@ -1,10 +1,16 @@
 # wrangler.workers.toml — Cloudflare Workers config (contact-form endpoint).
 #
-# Splits the form Worker from the static site (wrangler.toml). The Worker is scoped to
-# /api/contact ONLY (not the site root /), so a browser GET to / is never routed to the Worker's
-# fetch() -> 405 (form.ts:84). The front-end form client POSTs to /api/contact (form-client.ts:88).
+# Splits the form Worker from the static site (wrangler.toml). The Worker is deployed via
+# `wrangler deploy --config wrangler.workers.toml` and serves BOTH /api/contact (POST) AND the whole
+# site via a Worker+Assets (Standalone Sites) mapping (GET /, /about, etc.), so the site is served by
+# this config with NO 405 and NO _worker.js bundle.
 #
-# This config is the deployable Worker seam; the CI build (vite) produces the Pages bundle separately.
+# Deployment model (per docs/version-control.md + roadmap section-5):
+#   - the front-end form client POSTs to /api/contact (form-client.ts:88) -> handled by the Worker here.
+#   - static pages (/, /about, ...) are served by the Worker+Assets assets dir (dist/).
+#
+# This config is deployable by `wrangler deploy` (has `main` + `[assets]`) and by `wrangler dev`.
+
 name = "agentic-portfolio"
 main = "workers/form.ts"
 minify = true
@@ -25,11 +31,17 @@ SMTP_USER = "smtp-user"
 SMTP_PASSWORD = "smtp-password"
 AWS_SES_REGION = "us-east-1"
 
+# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
+# Scoped to /api/contact ONLY (NOT /), so a browser GET to / is served by [assets] (200), never by the Worker.
+# Placed ABOVE [secrets] so TOML reads it as a top-level `routes`, not a [secrets] member.
+routes = ["/api/contact", "/api/contact/*"]
+
 # Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
 # Documented slot; the real secret values are injected at build/deploy time via
 # `wrangler secret put` (e.g. wrangler secret put SMTP_PASSWORD).
 [secrets]
 
-# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
-# Scoped to /api/contact only (NOT /), so a browser GET to / is never served by the Worker.
-routes = ["/api/contact", "/api/contact/*"]
+# Worker + Assets (Standalone Sites): static pages (/ /about /...) served from dist/.
+# GET / (and other site routes) -> index.html (200); Worker handles only /api/contact.
+[assets]
+directory = "./dist"

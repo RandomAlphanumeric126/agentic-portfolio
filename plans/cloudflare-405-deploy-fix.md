@@ -33,8 +33,10 @@ out_dir = "dist"
 routes = ["agentic-portfolio.pages.dev/*"]
 ```
 
-### 2. `wrangler.workers.toml` — Worker only (scoped to /api/contact)
-Keeps `main = "workers/form.ts"`, `[vars]`, `[secrets]`, and `routes` scoped to `/api/contact` (not /).
+### 2. `wrangler.workers.toml` — Worker + Assets (Standalone Sites), scoped to /api/contact
+Keeps `main = "workers/form.ts"`, adds `[assets] directory = "./dist"` (deployable by plain `wrangler deploy`,
+serves static pages from `dist/`), and `routes` scoped to `/api/contact` (not /). `routes` is placed ABOVE
+the `[secrets]` table header so TOML reads it as a top-level key.
 
 ```toml
 name = "agentic-portfolio"
@@ -43,9 +45,12 @@ minify = true
 compatibility_date = "2024-10-23"
 [vars]
 ...
+# routes ABOVE [secrets] so TOML reads it top-level (not a [secrets] member)
+routes = ["/api/contact", "/api/contact/*"]
 [secrets]
 ...
-routes = ["/api/contact", "/api/contact/*"]
+[assets]
+directory = "./dist"
 ```
 
 ### 3. `.github/workflows/deploy.yml` — two wrangler steps
@@ -66,6 +71,12 @@ routes = ["/api/contact", "/api/contact/*"]
           node-version: 22
           command: deploy --config wrangler.workers.toml
 ```
+
+## Build log fix (Worker+Assets / Standalone Sites)
+- **New problem (build log):** Pages build ran `npm run build` then **`npx wrangler deploy`** (Worker command) on `wrangler.toml` → `✘ [ERROR] Missing entry-point to Worker script or to assets directory`. The split removed `main`/`[assets]` from `wrangler.toml`.
+- **Root cause:** The Connector-driven Pages build runs plain `wrangler deploy` (not `wrangler pages deploy dist`), which needs a `main` (Worker) or `[assets]` (Standalone Sites) entry.
+- **Fix:** `wrangler.workers.toml` adds `[assets] directory = "./dist"`. Deployable by plain `wrangler deploy`; serves static pages from `dist/`. `wrangler.toml` stays Pages-only.
+- **Verified:** `wrangler dev -c wrangler.workers.toml` → `GET /` → **200** (text/html), `POST /api/contact` → **200**; `--dry-run` green.
 
 ## Verification
 - `npx tsc --noEmit` (0), `eslint src/ tests/` (0), CI `prettier --check .` (0).
