@@ -61,8 +61,8 @@ directory = "./dist"
 ```
 
 `deploy.yml` now runs a single step: `command: deploy` (the Connector's `npx wrangler deploy`), reading the default
-`wrangler.toml`. `wrangler.workers.toml` is retained as the standalone Worker config (`wrangler deploy -c
-wrangler.workers.toml`); the `/api/contact` route lives there.
+`wrangler.toml`. `wrangler.toml` is the single source of truth — the `/api/contact` route, email-gateway `[vars]`/`[secrets]`,
+and `[assets]` all live in this one Worker + Assets config (the former `wrangler.workers.toml` was consolidated into it).
 
 ### Why the old `deploy --config wrangler.workers.toml` step was dropped
 The Connector appends `command` after `wrangler`, so the step it actually runs is

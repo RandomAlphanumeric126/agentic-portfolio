@@ -1,10 +1,13 @@
-# wrangler.toml — Cloudflare Workers + Assets (Standalone Sites) config.
+# wrangler.toml — Cloudflare Workers + Assets (Standalone Sites) config. SINGLE SOURCE OF TRUTH.
 #
 # Option B (fixes the Connector-driven build). The no-code Connector runs `npm run build` then
 # `npx wrangler deploy` (the Worker command), which reads THIS file by default and needs a `main`
-# (Worker) or `[assets]` entry. Restoring `main = "workers/form.ts"` + `[assets] directory = "./dist"`
-# makes `wrangler deploy` succeed: static pages (/, /about) are served from dist/ (GET / -> index.html, 200)
+# (Worker) or `[assets]` entry. `main = "workers/form.ts"` + `[assets] directory = "./dist"` make
+# `wrangler deploy` succeed: static pages (/, /about) are served from dist/ (GET / -> index.html, 200)
 # and the Worker handles only /api/contact (POST). No _worker.js at /, so no 405 on a browser GET.
+#
+# Consolidated with the former wrangler.workers.toml (email-gateway [vars]/[secrets] + /api/contact
+# routes now live here too), so there is ONE Worker config instead of two.
 #
 # Buildable/editable BY US (not "protected"): see context/architecture.md and context/code-standards.md §5.
 # The CI pipeline (Section 6) is the only protected config here.
@@ -14,6 +17,10 @@ main = "workers/form.ts"
 minify = true
 compatibility_date = "2024-10-23"
 
+# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
+# Scoped to /api/contact ONLY (NOT /), so a browser GET to / is served by [assets] (200), never by the Worker.
+routes = ["/api/contact", "/api/contact/*"]
+
 # Cloudflare Pages project: portfolio.jon.blue auto-deploys the static bundle on every main push.
 # Mirrors the home page's Connector model; finalized once the live connection is confirmed.
 [pages]
@@ -21,12 +28,22 @@ project = "agentic-portfolio"
 out_dir = "dist"
 routes = ["agentic-portfolio.pages.dev/*"]
 
-# Inbound contact-form POSTs are routed to the Worker via wrangler.workers.toml (the [secrets] table there).
-# Static pages (/, /about) are served from dist/ via [assets]; the Worker handles only /api/contact.
-
+# Build-time / deploy-time env vars. Non-secret email-gateway config lands here as documented placeholders; the actual
+# secret values (e.g. the SMTP password) are deferred to the build phase and injected via `wrangler secret put` (see [secrets]).
 [vars]
 NODE_ENV = "production"
+# e.g. EMAIL_DESTINATION = "form@jon.blue"
+# e.g. SMTP_USER = "smtp-user"
+# e.g. SMTP_PASSWORD = "smtp-password"
+# e.g. AWS_SES_REGION = "us-east-1"
+EMAIL_DESTINATION = "form@jon.blue"
+SMTP_USER = "smtp-user"
+SMTP_PASSWORD = "smtp-password"
+AWS_SES_REGION = "us-east-1"
 
+# Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
+# Documented slot; the real secret values are injected at build/deploy time via `wrangler secret put`
+# (e.g. wrangler secret put SMTP_PASSWORD).
 [secrets]
 
 # Worker + Assets (Standalone Sites): static pages (/, /about, ...) served from dist/.
