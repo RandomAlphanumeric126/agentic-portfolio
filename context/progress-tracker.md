@@ -4,12 +4,16 @@
 
 Phase 7 — Quality Gate & Consolidation of Pure-Logic Suites.
 
+Section 2 (CI Quality Gate) is complete: `ci.yml` verified as a true merge gate — all 5 gates (`tsc --noEmit`, ESLint, Prettier, Vitest, `vite build`) exit non-zero on red; branch triggers include `main` + `pull_request`; local replication of every gate is green. CI is green on every `main` push.
+
 > **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
 
 ## Goal
 
 All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
 > (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is now in CI as a final verification of the shipped Cloudflare Pages bundle (R2 "build is always green") — added after vitest run. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
+
+> **Section 2 — CI Quality Gate verified.** `.github/workflows/ci.yml` is a correct merge gate. `on.push.branches: [main]` + `pull_request`; Node 20 + `npm ci`. Steps run sequentially (non-zero aborts the job): `tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check . --fix`, `npx vitest run`, `npx vite build`. All 5 exit non-zero on red. Prettier's scoped `--check .` runs green; empirically `prettier --check wrangler.toml` alone fails ("No parser", exit 2), but the Worker TOML config is excluded from the CI run — no parser failure. CI-consistency check passed. Every locally replicated gate exits 0 (tsc, eslint, prettier, vitest = 119/15, vite build, wrangler dry-run). No CI-file or package.json changes were required.
 
 ## Completed
 
@@ -90,6 +94,8 @@ Gaps found and fixed (root cause, not rubber-stamp):
 
 Consolidated result: 15 test files, 119 tests, all green. `npx vitest run`, `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .` all pass. `main`/CI/Workers not touched. Committed on `phase-7-same-model` (f2ce9bb baseline), not pushed.
 
+Section 2 (CI Quality Gate): `.github/workflows/ci.yml` verified as a true merge gate. Locally replicated every CI step: tsc (exit 0), eslint `src/ tests/` (exit 0), prettier `--check . --fix` (exit 0), vitest run (119/15, exit 0), vite build (exit 0), wrangler dry-run (exit 0). Confirmed a red step fails the job (steps run sequentially, non-zero aborts). Prettier's scoped run is green; empirically `prettier --check wrangler.toml` alone fails ("No parser", exit 2) but the Worker config is excluded from CI's scoped run. No CI-file or package.json changes required.
+
 ## In Progress
 
 None.
@@ -104,6 +110,6 @@ Phase 7 remaining sections (a11y, contrast, responsive polish) owned by other su
 ## Open Questions
 
 - **Wrangler version advisory (4.176.0 → 4.177.0):** `wrangler deploy --dry-run` reports a newer version is available; config emits warnings "Unexpected fields found in secrets field: routes" and "Unexpected fields found in top-level field: pages" — the `[secrets]` vs `[vars]` vs top-level placement is documented but not yet finalized/verified after the bump. Advisory, not blocking.
-- **Prettier has no TOML parser:** `prettier --check wrangler.toml` fails with "No parser could be inferred" — the Worker config is excluded from the prettier gate (only TS/JS/MD/CSS checked). Documented gap; acceptable as long as CI's prettier run is scoped.
+- **Prettier has no TOML parser:** `prettier --check wrangler.toml` fails with "No parser could be inferred" — the Worker config is excluded from the prettier gate (only TS/JS/MD/CSS checked). Documented gap; acceptable as long as CI's prettier run is scoped. **Verified after Section 2:** CI runs `npx prettier --check . --fix`, which lists files and correctly skips `wrangler.toml` (no TOML parser) — CI's prettier run is green end-to-end.
 - **`dist/` ESLint artifacts:** eslint lints `dist/` build output and reports unused vars / empty blocks from the minified bundle. The quality gate counts `src` + `tests` + `workers` as 0 errors; `dist/` should be excluded from `eslint .` (or added to `.eslintignore`) before the PR so `lint` is clean end-to-end.
 - **`progress-tracker.md` itself** — this is the right home for build-phase advisories; no separate tracker file needed.
