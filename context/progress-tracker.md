@@ -150,6 +150,14 @@ None.
 
 Phase 7 complete; nothing outstanding.
 
+### Deployment — Cloudflare Pages 405 / `wrangler deploy` entry-point fix (Option B, RESOLVED)
+
+- **Connector constraint:** the no-code Cloudflare Pages Connector runs `npm ci && npm run build` then **`npx wrangler deploy`** (the *Worker* command), which reads the DEFAULT `wrangler.toml` and needs a `main` (Worker) or `[assets]` entry.
+- **Option A (discarded):** split into Pages-only `wrangler.toml` + Worker+Assets `wrangler.workers.toml`, `deploy.yml` ran `pages deploy dist` + `deploy --config wrangler.workers.toml`. The Connector's `npx wrangler deploy` never picks up the custom `-c` path and the Pages-only `wrangler.toml` had no `main`/`[assets]` → `✘ [ERROR] Missing entry-point to Worker script or to assets directory`. Also `wrangler pages deploy` does NOT accept a custom `-c` path.
+- **Option B (RESOLVED):** `wrangler.toml` is a **Worker + Assets (Standalone Sites)** config again. Kept `main = "workers/form.ts"`, `minify`, `compatibility_date`, and added `[assets] directory = "./dist"`. Removed the top-level `routes` (the duplicate-TOML-error source; `/api/contact` route lives in `wrangler.workers.toml`). `deploy.yml` now runs a single `command: deploy` step (matches the Connector's `npx wrangler deploy`).
+- **Verified:** `npx wrangler dev -c wrangler.toml` → `GET /` → **200** (text/html), `GET /api/contact` → **405**, `POST /api/contact` → **200** (`{"status":"success","subject":"Contact: Test","httpStatus":200}`), invalid → **400**. `npx wrangler deploy --dry-run` green (reads 7 files from `dist/`, no entry-point error). `tsc --noEmit` (0), `eslint src/ tests/` (0), CI `prettier --check .` (0).
+- **Note:** `GET /` → 200 comes from the Worker+Assets `[assets]` map (not the Pages `pages deploy` path); no `_worker.js` at `/`, so no 405 on a browser GET. `--dry-run` and `wrangler dev` regenerate `.wrangler/` (git-ignored).
+
 ### Phase 7 — Section 5: Responsive + Tap-Target Polish — complete
 
 Audited responsive behavior across component CSS/TS against UI context §8. Root-cause gaps fixed at the token level:

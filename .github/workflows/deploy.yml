@@ -19,18 +19,15 @@ jobs:
       # Build the static bundle that Pages deploys (dist/ is git-ignored).
       - run: npm run build
 
-      # 1) Publish the Pages static site via wrangler.toml. No Worker entry in this file, so the build
-      #    does NOT bundle _worker.js and a browser GET to / serves index.html (200). Reads wrangler.toml.
+      # The Cloudflare no-code Connector (this file's author) runs `npm run build` then `npx wrangler deploy`.
+      # `wrangler deploy` (the Worker command) reads the DEFAULT wrangler.toml and needs a `main` (Worker)
+      # or `[assets]` entry. wrangler.toml is a Worker + Assets (Standalone Sites) config, so `npx wrangler deploy`
+      # succeeds: static pages (/, /about) are served from dist/ (GET / -> index.html, 200) and the Worker
+      # handles only /api/contact (POST). No _worker.js at / -> no 405 on a browser GET. (resolution: Option B)
+      # Matches the Connector's `npx wrangler deploy` exactly (the config's `[assets] directory = "./dist"`
+      # already maps the static bundle; `directory` is a `pages deploy` flag, so it is omitted here).
       - uses: cloudflare/wrangler-action@v2
         with:
           node-version: 22
-          command: pages deploy
+          command: deploy
           project-name: agentic-portfolio
-          directory: dist
-
-      # 2) Deploy the contact-form Worker via wrangler.workers.toml, scoped to /api/contact (not /).
-      #    `--config` is a global flag; the action appends `command` after `wrangler`.
-      - uses: cloudflare/wrangler-action@v2
-        with:
-          node-version: 22
-          command: deploy --config wrangler.workers.toml

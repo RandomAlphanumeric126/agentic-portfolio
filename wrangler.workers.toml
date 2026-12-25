@@ -1,9 +1,10 @@
-# wrangler.workers.toml — Cloudflare Workers config (contact-form endpoint).
+# wrangler.workers.toml — Cloudflare Workers config (contact-form endpoint). RETAINED / secondary config.
 #
-# Splits the form Worker from the static site (wrangler.toml). The Worker is deployed via
-# `wrangler deploy --config wrangler.workers.toml` and serves BOTH /api/contact (POST) AND the whole
-# site via a Worker+Assets (Standalone Sites) mapping (GET /, /about, etc.), so the site is served by
-# this config with NO 405 and NO _worker.js bundle.
+# Option B is the active resolution (`wrangler.toml` is now the Worker+Assets config deployed by the
+# Connector's `npx wrangler deploy`); this file is the standalone Worker config, deployable via
+# `wrangler deploy --config wrangler.workers.toml`. It keeps `main = "workers/form.ts"`, the `/api/contact`
+# `routes` (scoped to /api/contact ONLY, NOT /), and `[assets] directory = "./dist"` so it also serves the
+# whole site via a Worker+Assets mapping (GET /, /about, etc.) with NO 405 and NO _worker.js at /.
 #
 # Deployment model (per docs/version-control.md + roadmap section-5):
 #   - the front-end form client POSTs to /api/contact (form-client.ts:88) -> handled by the Worker here.

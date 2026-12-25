@@ -1,17 +1,18 @@
-# wrangler.toml — Cloudflare Pages config (static site).
+# wrangler.toml — Cloudflare Workers + Assets (Standalone Sites) config.
 #
-# Splits the static-site deployment from the form Worker (wrangler.workers.toml). `wrangler pages
-# deploy dist` reads this file by default; with NO Worker entry (no `main`/`minify`/`compatibility_date`)
-# the Pages build does NOT bundle _worker.js, so a browser GET to / serves index.html (200). The Worker
-# is deployed separately via `wrangler deploy -c wrangler.workers.toml` and is scoped to /api/contact.
-#
-# Previously BOTH lived in wrangler.toml; wrangler pages deploy bundled the Worker and mapped it to the
-# site root, so a browser GET hit the form's fetch() -> 405 (form.ts:84).
+# Option B (fixes the Connector-driven build). The no-code Connector runs `npm run build` then
+# `npx wrangler deploy` (the Worker command), which reads THIS file by default and needs a `main`
+# (Worker) or `[assets]` entry. Restoring `main = "workers/form.ts"` + `[assets] directory = "./dist"`
+# makes `wrangler deploy` succeed: static pages (/, /about) are served from dist/ (GET / -> index.html, 200)
+# and the Worker handles only /api/contact (POST). No _worker.js at /, so no 405 on a browser GET.
 #
 # Buildable/editable BY US (not "protected"): see context/architecture.md and context/code-standards.md §5.
 # The CI pipeline (Section 6) is the only protected config here.
 
 name = "agentic-portfolio"
+main = "workers/form.ts"
+minify = true
+compatibility_date = "2024-10-23"
 
 # Cloudflare Pages project: portfolio.jon.blue auto-deploys the static bundle on every main push.
 # Mirrors the home page's Connector model; finalized once the live connection is confirmed.
@@ -19,3 +20,16 @@ name = "agentic-portfolio"
 project = "agentic-portfolio"
 out_dir = "dist"
 routes = ["agentic-portfolio.pages.dev/*"]
+
+# Inbound contact-form POSTs are routed to the Worker via wrangler.workers.toml (the [secrets] table there).
+# Static pages (/, /about) are served from dist/ via [assets]; the Worker handles only /api/contact.
+
+[vars]
+NODE_ENV = "production"
+
+[secrets]
+
+# Worker + Assets (Standalone Sites): static pages (/, /about, ...) served from dist/.
+# GET / (and other site routes) -> index.html (200); Worker handles only /api/contact.
+[assets]
+directory = "./dist"

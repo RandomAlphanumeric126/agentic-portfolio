@@ -1,4 +1,4 @@
-# Fix: Cloudflare Pages 405 — split Pages + Worker configs (Option A)
+# Fix: Cloudflare Pages 405 — Worker + Assets (`wrangler.toml`), `wrangler deploy` driven
 
 ## Problem
 Deploy succeeds, but visiting the live page returns **405 Method Not Allowed**. The site serves `form.js`
@@ -18,8 +18,57 @@ browser GET to `/` hits `form.ts`'s `fetch`, which returns **405 for any non-POS
 - **Worker** (`/api/contact` POST): invoked only when the form submits (`form-client.ts:88`).
 - The two are **separate** deployments.
 
-## Resolution (Option A)
-Split `wrangler.toml` into two configs.
+## Resolution
+`deploy.yml` runs `npm run build` then **`npx wrangler deploy`** (the Worker command), which reads the DEFAULT
+`wrangler.toml` and needs a `main` (Worker) or `[assets]` entry.
+
+### Option A — SPLIT (discarded): two configs
+Split `wrangler.toml` into a Pages-only config + a Worker+Assets config (`wrangler.workers.toml`). `wrangler
+pages deploy` reads `wrangler.toml` (no `main` → no `_worker.js` at /); `wrangler deploy -c wrangler.workers.toml`
+deploys the Worker.
+
+- **Rejected:** the no-code Connector runs plain `npx wrangler deploy` (not `pages deploy dist`), which reads the
+  DEFAULT `wrangler.toml` — never the custom `wrangler.workers.toml` — so the Worker step is unreachable and the
+  Pages-only `wrangler.toml` has no `main`/`[assets]` → `✘ [ERROR] Missing entry-point to Worker script or to
+  assets directory`.
+- **Also:** `wrangler pages deploy` does NOT accept a custom `-c` config path
+  (`Pages does not support custom paths for the Wrangler configuration file`).
+
+### Option B — WORKER + ASSETS (RESOLVED): one `wrangler.toml`
+`wrangler.toml` is a **Worker + Assets (Standalone Sites)** config again (keeps `main = "workers/form.ts"` +
+`[assets] directory = "./dist"`). The Connector's `npx wrangler deploy` now succeeds: static pages (`/` `/about` …)
+are served from `dist/` (GET / → index.html, 200), the Worker handles only `/api/contact` (POST). No `_worker.js`
+at / → no 405 on a browser GET. This is the Connector's native `wrangler deploy` model.
+
+```toml
+name = "agentic-portfolio"
+main = "workers/form.ts"
+minify = true
+compatibility_date = "2024-10-23"
+
+[pages]
+project = "agentic-portfolio"
+out_dir = "dist"
+routes = ["agentic-portfolio.pages.dev/*"]
+
+[vars]
+NODE_ENV = "production"
+
+[secrets]
+
+[assets]
+directory = "./dist"
+```
+
+`deploy.yml` now runs a single step: `command: deploy` (the Connector's `npx wrangler deploy`), reading the default
+`wrangler.toml`. `wrangler.workers.toml` is retained as the standalone Worker config (`wrangler deploy -c
+wrangler.workers.toml`); the `/api/contact` route lives there.
+
+### Why the old `deploy --config wrangler.workers.toml` step was dropped
+The Connector appends `command` after `wrangler`, so the step it actually runs is
+`wrangler deploy --config wrangler.workers.toml` — the custom config, which the Connector's `npx wrangler deploy`
+would *not* have picked up in Option A. With Option B the default `wrangler.toml` is already a deployable Worker +
+Assets config, so `wrangler deploy` alone is sufficient.
 
 ### 1. `wrangler.toml` — Pages only (no `main`)
 `wrangler pages deploy dist` reads `wrangler.toml` by default. With no `main` entry the Pages build does NOT
