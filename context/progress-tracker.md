@@ -29,6 +29,20 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - Fix: `deploy.yml` now runs `npm ci && npm run build` then `wrangler pages deploy dist` (`cloudflare/wrangler-action@v2`, `command: pages deploy`, `project-name: agentic-portfolio`). `dist/` is git-ignored so the build step is required.
 - Note: CI (`ci.yml`) unchanged (Node 20); only the deploy flow uses Node 22.
 
+### Deployment — Cloudflare Pages 405 persists (Worker at site root)
+
+- Problem: deploy succeeds, but visiting the page still returns **405**. The live site serves `form.js` (the Worker) at `/` instead of `index.html`.
+- Root cause: `wrangler.toml` entangles the Worker (`main = "workers/form.ts"`, `routes = ["/api/contact", "/api/contact/*"]`) with Pages. `wrangler pages deploy` bundles the Worker and maps it to catch the site root, so a browser GET hits `form.ts`'s `fetch`, which returns **405 for any non-POST** (`form.ts:84`).
+- Model (per docs/version-control.md + roadmap section-5): **Pages** (static `dist/` → `portfolio.jon.blue`) is the GET target; the **Worker** (`/api/contact` POST) is separate.
+- Fix (Option A, **RESOLVED**): split `wrangler.toml` into a Pages-only config + a Worker-only config. Pages reads `wrangler.toml` (no `main` → no `_worker.js` at /). Worker reads `wrangler.workers.toml`, scoped to `/api/contact`.
+
+### Deployment — 405 fix (Option A implemented)
+
+- **Action:** `wrangler.toml` rewritten as the **Pages** config (`[pages]`, `out_dir = dist`, no `main`). New `wrangler.workers.toml` holds the **Worker** (`main = "workers/form.ts"`, `routes` scoped to `/api/contact`, `[vars]`/`[secrets]` moved here).
+- **deploy.yml:** two `cloudflare/wrangler-action` steps — `pages deploy dist` (reads `wrangler.toml`, no Worker bundle) + `deploy --config wrangler.workers.toml` (Worker, /api/contact only).
+- **Why it works:** `wrangler pages deploy` reads `wrangler.toml` by default; without a `main` entry the Pages build no longer bundles `_worker.js`, so a browser GET to `/` serves `index.html` (200).
+- **Verified:** `npx tsc --noEmit` (0), `eslint src/ tests/` (0), CI `prettier --check .` (0), `npx wrangler deploy -c wrangler.workers.toml --dry-run` (0). `pages deploy` needs `CLOUDFLARE_API_TOKEN` (Cloudflare dashboard).
+
 ## Completed
 
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.

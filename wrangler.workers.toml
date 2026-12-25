@@ -1,0 +1,35 @@
+# wrangler.workers.toml — Cloudflare Workers config (contact-form endpoint).
+#
+# Splits the form Worker from the static site (wrangler.toml). The Worker is scoped to
+# /api/contact ONLY (not the site root /), so a browser GET to / is never routed to the Worker's
+# fetch() -> 405 (form.ts:84). The front-end form client POSTs to /api/contact (form-client.ts:88).
+#
+# This config is the deployable Worker seam; the CI build (vite) produces the Pages bundle separately.
+name = "agentic-portfolio"
+main = "workers/form.ts"
+minify = true
+compatibility_date = "2024-10-23"
+
+# Build-time / deploy-time env vars.
+# Non-secret email-gateway config lands here as documented placeholders; the actual
+# secret values (e.g. the SMTP password) are deferred to the build phase and injected
+# via `wrangler secret put` (see [secrets]).
+[vars]
+NODE_ENV = "production"
+# e.g. EMAIL_DESTINATION = "form@jon.blue"
+# e.g. SMTP_USER = "smtp-user"
+# e.g. SMTP_PASSWORD = "smtp-password"
+# e.g. AWS_SES_REGION = "us-east-1"
+EMAIL_DESTINATION = "form@jon.blue"
+SMTP_USER = "smtp-user"
+SMTP_PASSWORD = "smtp-password"
+AWS_SES_REGION = "us-east-1"
+
+# Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
+# Documented slot; the real secret values are injected at build/deploy time via
+# `wrangler secret put` (e.g. wrangler secret put SMTP_PASSWORD).
+[secrets]
+
+# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
+# Scoped to /api/contact only (NOT /), so a browser GET to / is never served by the Worker.
+routes = ["/api/contact", "/api/contact/*"]

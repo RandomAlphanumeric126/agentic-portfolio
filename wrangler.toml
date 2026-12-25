@@ -1,47 +1,17 @@
-# wrangler.toml — Cloudflare deployment wiring.
+# wrangler.toml — Cloudflare Pages config (static site).
 #
-# Phase 0, Section 5: baseline Worker deploy seam (buildable stub).
-# Phase 6: contact-form endpoint + `/api/contact` route(s) + email-gateway stub.
+# Splits the static-site deployment from the form Worker (wrangler.workers.toml). `wrangler pages
+# deploy dist` reads this file by default; with NO Worker entry (no `main`/`minify`/`compatibility_date`)
+# the Pages build does NOT bundle _worker.js, so a browser GET to / serves index.html (200). The Worker
+# is deployed separately via `wrangler deploy -c wrangler.workers.toml` and is scoped to /api/contact.
 #
-# Buildable/editable BY US (not "protected"): see context/architecture.md and
-# context/code-standards.md §5 (Cloudflare Workers form endpoint). The CI pipeline
-# (Section 6) is the only protected config here.
+# Previously BOTH lived in wrangler.toml; wrangler pages deploy bundled the Worker and mapped it to the
+# site root, so a browser GET hit the form's fetch() -> 405 (form.ts:84).
 #
-# Contract (authless, routed at /api/contact): route /api/contact ; fields name,
-# email, message (all required); `subject` generated deterministically by the
-# Worker; response { status, message?, httpStatus } — see workers/form.ts.
-#
-# Mirrors the home page's Connector: portfolio.jon.blue auto-deploys on every main push.
+# Buildable/editable BY US (not "protected"): see context/architecture.md and context/code-standards.md §5.
+# The CI pipeline (Section 6) is the only protected config here.
 
 name = "agentic-portfolio"
-main = "workers/form.ts"
-minify = true
-compatibility_date = "2024-10-23"
-
-# Build-time / deploy-time env vars.
-# Non-secret email-gateway config lands here as documented placeholders; the actual
-# secret values (e.g. the SMTP password) are deferred to the build phase and injected
-# via `wrangler secret put` (see [secrets]).
-[vars]
-NODE_ENV = "production"
-# e.g. EMAIL_DESTINATION = "form@jon.blue"
-# e.g. SMTP_USER = "smtp-user"
-# e.g. SMTP_PASSWORD = "smtp-password"
-# e.g. AWS_SES_REGION = "us-east-1"
-EMAIL_DESTINATION = "form@jon.blue"
-SMTP_USER = "smtp-user"
-SMTP_PASSWORD = "smtp-password"
-AWS_SES_REGION = "us-east-1"
-
-# Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
-# Documented slot; the real secret values are injected at build/deploy time via
-# `wrangler secret put` (e.g. wrangler secret put SMTP_PASSWORD).
-[secrets]
-
-# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
-# Canonical wrangler v4 string-array routes form; `/api/contact` + sub-path.
-# account_id / zone_id are supplied by the Cloudflare Connector / dashboard (Section 5.3).
-routes = ["/api/contact", "/api/contact/*"]
 
 # Cloudflare Pages project: portfolio.jon.blue auto-deploys the static bundle on every main push.
 # Mirrors the home page's Connector model; finalized once the live connection is confirmed.

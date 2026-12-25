@@ -14,12 +14,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx tsc --noEmit
+
       # Build the static bundle that Pages deploys (dist/ is git-ignored).
       - run: npm run build
-      # Publish the Pages static site (not the Worker) so a browser GET renders 200.
+
+      # 1) Publish the Pages static site via wrangler.toml. No Worker entry in this file, so the build
+      #    does NOT bundle _worker.js and a browser GET to / serves index.html (200). Reads wrangler.toml.
       - uses: cloudflare/wrangler-action@v2
         with:
           node-version: 22
           command: pages deploy
           project-name: agentic-portfolio
           directory: dist
+
+      # 2) Deploy the contact-form Worker via wrangler.workers.toml, scoped to /api/contact (not /).
+      #    `--config` is a global flag; the action appends `command` after `wrangler`.
+      - uses: cloudflare/wrangler-action@v2
+        with:
+          node-version: 22
+          command: deploy --config wrangler.workers.toml

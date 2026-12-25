@@ -1,48 +1,81 @@
-# Fix: 405 on visiting the deployed site
+# Fix: Cloudflare Pages 405 — split Pages + Worker configs (Option A)
 
 ## Problem
-The deploy succeeds, but visiting the page returns **405 (Method Not Allowed)**.
+Deploy succeeds, but visiting the live page returns **405 Method Not Allowed**. The site serves `form.js`
+(the form Worker) at `/` instead of `index.html`.
 
 ## Root Cause
-`.github/workflows/deploy.yml` runs `npx wrangler deploy` → the **Cloudflare Worker** command
-(`wrangler.toml` line 17: `main = "workers/form.ts"`).
+`wrangler.toml` entangled the Worker and Pages into a single config:
+- `main = "workers/form.ts"` — the Worker entry
+- `routes = ["/api/contact", "/api/contact/*"]` — the Worker's route
+- `[pages]` — Pages config
 
-The Worker's `fetch` returns **405 for every non-POST request**:
-```js
-// workers/form.ts:84
-if (request.method !== "POST") {
-  return json({ status: "error", message: "method not allowed", httpStatus: 405 });
-}
+`wrangler pages deploy dist` bundles the form Worker into the Pages build (no `main` → no `_worker.js`), so a
+browser GET to `/` hits `form.ts`'s `fetch`, which returns **405 for any non-POST** (`form.ts:84`).
+
+## Deployment Model (source of truth)
+- **Pages** (static `dist/` → `portfolio.jon.blue`): the browser GET target.
+- **Worker** (`/api/contact` POST): invoked only when the form submits (`form-client.ts:88`).
+- The two are **separate** deployments.
+
+## Resolution (Option A)
+Split `wrangler.toml` into two configs.
+
+### 1. `wrangler.toml` — Pages only (no `main`)
+`wrangler pages deploy dist` reads `wrangler.toml` by default. With no `main` entry the Pages build does NOT
+bundle `_worker.js`, so a browser GET to `/` serves `index.html` (200).
+
+```toml
+name = "agentic-portfolio"
+[pages]
+project = "agentic-portfolio"
+out_dir = "dist"
+routes = ["agentic-portfolio.pages.dev/*"]
 ```
-A browser GET to the home page hits the form Worker and gets 405. The static Vite bundle
-(`dist/`) is never deployed.
 
-## Model (per context/architecture.md)
-- **Pages** (main site): static Vite bundle `dist/` → `agentic-portfolio.pages.dev/*`
-- **Worker** (API): `workers/form.ts` → `/api/contact` POST endpoint
+### 2. `wrangler.workers.toml` — Worker only (scoped to /api/contact)
+Keeps `main = "workers/form.ts"`, `[vars]`, `[secrets]`, and `routes` scoped to `/api/contact` (not /).
 
-## Fix (recommended — Option A)
-Make `deploy.yml` use `wrangler pages deploy` to publish the static bundle. Target: `.github/workflows/deploy.yml`.
+```toml
+name = "agentic-portfolio"
+main = "workers/form.ts"
+minify = true
+compatibility_date = "2024-10-23"
+[vars]
+...
+[secrets]
+...
+routes = ["/api/contact", "/api/contact/*"]
+```
 
+### 3. `.github/workflows/deploy.yml` — two wrangler steps
 ```yaml
-- uses: cloudflare/wrangler-action@v2
-  with:
-    node-version: 22
-    command: pages deploy
-    project-name: agentic-portfolio
-    directory: dist
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      # Pages: reads wrangler.toml (no _worker.js at /)
+      - uses: cloudflare/wrangler-action@v2
+        with:
+          node-version: 22
+          command: pages deploy
+          project-name: agentic-portfolio
+          directory: dist
+      # Worker: scoped to /api/contact (not /)
+      - uses: cloudflare/wrangler-action@v2
+        with:
+          node-version: 22
+          command: deploy --config wrangler.workers.toml
 ```
-
-Note: `wrangler pages deploy [directory]` requires `CLOUDFLARE_API_TOKEN` in CI (local runs prompt interactively;
-`--dry-run` is unsupported for the pages subcommand). The `cloudflare/wrangler-action@v2` input maps to `--project-name`
-and `--directory` (not `--project`/`--out-dir`).
-
-## Option B (keep Worker)
-If the intent was to deploy the Worker, keep `command: deploy` but the home page still returns 405 — you'd need a
-GET handler that serves the bundle. Not the Pages model, so **not recommended**.
 
 ## Verification
-1. Confirm `dist/` contains `index.html` + `assets/` (build already green).
-2. Push to `main`; the workflow deploys the Pages static site.
-3. GET the home page → should render (200).
-4. `wrangler pages project list` / `wrangler deployment list --project agentic-portfolio` to confirm the deployment.
+- `npx tsc --noEmit` (0), `eslint src/ tests/` (0), CI `prettier --check .` (0).
+- `npx wrangler deploy -c wrangler.workers.toml --dry-run` (0).
+- `pages deploy` needs `CLOUDFLARE_API_TOKEN` (Cloudflare dashboard); `pages deploy --dry-run` also needs it.
+- **Key wrangler fact:** `wrangler pages deploy` does NOT accept a custom `-c` config path
+  (`Pages does not support custom paths for the Wrangler configuration file`), so Pages must read `wrangler.toml`
+  by default; the Worker reads the custom `wrangler.workers.toml` via `--config`.
+
+## Notes
+- `--dry-run` is NOT supported for `wrangler pages deploy`.
+- The CI gate (`ci.yml`, Node 20) is unchanged — only the deploy flow uses Node 22.
+- `/api/contact` POST still goes to the Worker (form-client.ts:88); a GET to `/` serves index.html.
