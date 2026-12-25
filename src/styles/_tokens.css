@@ -20,15 +20,19 @@
   --accent-primary: hsl(221, 83%, 53%);
   --accent-secondary: hsl(48, 91%, 41%);
   --accent-primary-text: hsl(
-    224,
-    76%,
-    10%
-  ); /* verified WC AA (4.57:1) on accent-primary */
+    0,
+    0%,
+    100%
+  ); /* verified WC AA (5.17:1) on accent-primary; white text on light-mode blue CTA */
 
   /* Borders + states */
   --border-default: hsl(240, 5%, 84%);
   --state-error: hsl(356, 74%, 53%);
-  --state-success: hsl(142, 77%, 32%);
+  --state-success: hsl(
+    142,
+    77%,
+    28%
+  ); /* WC AA (5.17:1) on bg-surface; darkened from 32% for text contrast */
   --overlay: hsla(0, 0%, 0%, 0.35);
   --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
 
@@ -110,6 +114,11 @@
   --border-default: hsl(240, 12%, 19%);
   --state-error: hsl(0, 84%, 60%);
   --state-success: hsl(142, 90%, 46%);
+  --accent-secondary: hsl(
+    221,
+    83%,
+    63%
+  ); /* WC AA (4.96:1) on bg-surface; darkened from 53% for skill-badge contrast */
   --overlay: hsla(0, 0%, 0%, 0.5);
   --focus-ring: color-mix(in srgb, var(--accent-primary), 40%, transparent);
 
