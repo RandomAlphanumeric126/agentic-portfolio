@@ -17,9 +17,11 @@ main = "workers/form.ts"
 minify = true
 compatibility_date = "2024-10-23"
 
-# Inbound contact-form POSTs are routed to the Worker here (route: /api/contact).
-# Scoped to /api/contact ONLY (NOT /), so a browser GET to / is served by [assets] (200), never by the Worker.
-routes = ["/api/contact", "/api/contact/*"]
+# Inbound contact-form POSTs reach the Worker at /api/contact. In the Worker+Assets (Standalone Sites)
+# model the Worker IS the site and dispatches paths internally via fetch() (non-POST -> 405), so NO top-level
+# (zone-level) routes are registered — the Cloudflare API rejects bare paths like /api/contact (code 10022).
+# The front-end form client POSTs to the relative /api/contact path; the Worker's fetch() dispatches it.
+# Static pages (/, /about) are served from dist/ via [assets].
 
 # Cloudflare Pages project: portfolio.jon.blue auto-deploys the static bundle on every main push.
 # Mirrors the home page's Connector model; finalized once the live connection is confirmed.
