@@ -19,3 +19,5 @@ jobs:
       - run: npx eslint src/ tests/
       - run: npx prettier --check . --fix
       - run: npx vitest run
+      # R2 "build is always green": also produce + verify the shipped Cloudflare Pages bundle (not just the tests)
+      - run: npx vite build

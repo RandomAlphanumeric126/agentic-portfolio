@@ -9,7 +9,7 @@ Phase 6 — Contact Form & Workers API (complete).
 ## Goal
 
 All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dry-run, GitHub Actions CI.
-> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is *not yet* in CI — see report §3.2. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
+> (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is now in CI as a final verification of the shipped Cloudflare Pages bundle (R2 "build is always green") — added after vitest run. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
 
 ## Completed
 
