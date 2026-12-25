@@ -12,7 +12,7 @@
 
 .c-skills__inner {
   width: 100%;
-  max-width: 65rem;
+  max-width: var(--container-width);
   margin-inline: auto;
   display: flex;
   flex-direction: column;

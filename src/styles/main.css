@@ -29,6 +29,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Single scroll container anchors smooth scrolling for anchor jumps (scroll-spy CTAs). */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Skip link: hidden off-canvas, revealed on keyboard focus so a screen-reader / keyboard
  * user can jump straight to the <main> landmark (#app). Token colors, ≥44px target. */
 .skip-link {

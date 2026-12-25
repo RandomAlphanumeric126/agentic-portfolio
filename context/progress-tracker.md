@@ -107,6 +107,14 @@ None.
 
 Phase 7 remaining sections (a11y, contrast, responsive polish) owned by other subagents.
 
+### Phase 7 — Section 5: Responsive + Tap-Target Polish — complete (this subagent)
+
+Audited responsive behavior across component CSS/TS against UI context §8. Root-cause gaps fixed at the token level:
+- `scroll-behavior: smooth` was genuinely absent (`main.css`/`navigation.css` claimed it existed but didn't). Added `html { scroll-behavior: smooth }` in `src/styles/main.css`.
+- No single-page container — hero/featured/skills used ad-hoc `65rem`. Added a `--container-width: 1200px` token (both layers) and switched those containers to it; about/contact keep their intentional `46rem` double-column containers.
+- Scroll-spy robustness in `navigation.ts`: `getHeaderBand()` now floors `offsetHeight`; `computeActive()` gained an 8px hysteresis so the active anchor stays stable across scroll/zoom jitter instead of flickering at the boundary.
+Verified green after edits: `tsc` (0), `eslint src/ tests/` (0), `prettier --check .` (0), `vitest run` (119/119), `vite build`, `wrangler deploy --dry-run`. Card grid reflow (16rem → tablet `min-width:64rem` 2-col → 6-col 3-col), sticky nav (`position: sticky`), ≥44px targets, `prefers-reduced-motion` gating all intact. Do NOT touch CI (Section 2)/a11y (Section 3)/contrast (Section 4)/Workers. Committed, not pushed.
+
 ### Phase 7 — Section 4: Contrast + Color Verification (WC AA 4.5:1) — complete (this subagent)
 
 Manually verified WC AA contrast (≥4.5:1) for text-on-accent and state colors in BOTH themes by converting the HSL tokens → RGB → relative luminance → ratio (deterministic script). **Root-cause shortfalls fixed at the token level in `src/styles/_tokens.css`** (theme base + delta math preserved; no hardcoded hex in components):

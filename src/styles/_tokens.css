@@ -68,6 +68,9 @@
   --radius-2xl: 1.5rem;
   --radius-pill: 9999px;
 
+  /* Single-page container: one 1200px max-width cap, centered (screen + centering layout). */
+  --container-width: 1200px;
+
   /* Type scale */
   --text-caption: 14px;
   --text-body: 16px;
@@ -153,6 +156,9 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-pill: 9999px;
+
+  /* Single-page container: one 1200px max-width cap, centered (screen + centering layout). */
+  --container-width: 1200px;
 
   /* Type scale */
   --text-caption: 14px;
