@@ -107,6 +107,10 @@ None.
 
 Phase 7 remaining sections (a11y, contrast, responsive polish) owned by other subagents.
 
+### Phase 7 — Section 3: Accessibility Hardening (R3) — complete (Phase 7 subagent)
+
+Audited `index.html` + all `src/components/*/index.ts` + `src/main.ts` + CSS against R3. Pre-existing state was already solid for v1: skip-link anchor present, header/nav/main/footer + section landmarks with `aria-labelledby`, single `h1` (hero) → `h2` (section) → `h3` (card) monotonic hierarchy, `:focus-visible` on every interactive control (`c-nav__link`, `c-nav__cta`, `c-nav__toggle`, `c-hero__cta`, `c-card`, `c-input`, `c-form__cta`) with ≥44px targets, no `tabindex>0`, `prefers-reduced-motion` correctly gating scroll-reveal/hero-intro `translateY`/`scale` in hero + featured (color/opacity retained) and easing the contact spin, descriptive `alt` on the featured screenshots, theme toggle keyboard-navigable with `aria-label` + `:focus-visible`. **Root-cause gap found:** the `.skip-link` anchor was unstyled (no CSS existed for it anywhere), rendering it non-functional as a "skip to main content" control. Fixed by adding token-based `.skip-link` CSS to `src/styles/main.css` (fixed off-canvas, revealed on `:focus` → `translateY(0)` + `:focus-ring` outline, ≥44px). Verified post-fix: `npx tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check .`, `npx vitest run` (119/119), `npx vite build`, `npx wrangler deploy --dry-run` all green; skip-link CSS confirmed in `dist/`. Do NOT touch CI/Workers/color-contrast (Section 4)/responsive (Section 5). Live-region for form status is `role=status aria-live=polite` already present (deferred v2 refinement to a live region that only reads once). Committed, not pushed.
+
 ## Open Questions
 
 - **Wrangler version advisory (4.176.0 → 4.177.0):** `wrangler deploy --dry-run` reports a newer version is available; config emits warnings "Unexpected fields found in secrets field: routes" and "Unexpected fields found in top-level field: pages" — the `[secrets]` vs `[vars]` vs top-level placement is documented but not yet finalized/verified after the bump. Advisory, not blocking.
