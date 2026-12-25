@@ -7,3 +7,6 @@ node_modules
 *.js.map
 *.d.ts
 *.d.ts.map
+
+# Workspace settings
+.vscode/settings.json
