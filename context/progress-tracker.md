@@ -21,6 +21,14 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - Fix: `deploy.yml` now sets `node-version: 22` on the wrangler step; `.nvmrc` and `.node-version` bumped `20` → `22`. CI `ci.yml` gate (Node 20) left untouched — Vite/TS/eslint/prettier/vitest all run on Node 20 and are green; the build step of the deploy workflow is independent of wrangler's Node requirement.
 - Verification: run `npx wrangler deploy --dry-run` locally with Node 22.
 
+### Deployment — Cloudflare Pages 405 (Method Not Allowed) fix
+
+- Problem: deploy succeeded but visiting the page returned **405 Method Not Allowed**.
+- Root cause: `deploy.yml` ran `npx wrangler deploy` → the **Worker** command. The form Worker's `fetch` rejects non-POST with 405, so a browser GET to the home page returns 405 — the static Pages bundle was never deployed.
+- Model: Cloudflare **Pages** (static `dist/` → `agentic-portfolio.pages.dev/*`) + separate **Worker** (`/api/contact` POST). `deploy.yml` deployed the wrong artifact.
+- Fix: `deploy.yml` now runs `npm ci && npm run build` then `wrangler pages deploy dist` (`cloudflare/wrangler-action@v2`, `command: pages deploy`, `project-name: agentic-portfolio`). `dist/` is git-ignored so the build step is required.
+- Note: CI (`ci.yml`) unchanged (Node 20); only the deploy flow uses Node 22.
+
 ## Completed
 
 - tsconfig: moduleResolution=bundler; allowImportingTsExtensions=false; strict=false.

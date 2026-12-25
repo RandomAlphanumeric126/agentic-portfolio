@@ -9,7 +9,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Build the static bundle that Pages deploys (dist/ is git-ignored).
+      - run: npm run build
+      # Publish the Pages static site (not the Worker) so a browser GET renders 200.
       - uses: cloudflare/wrangler-action@v2
         with:
           node-version: 22
-          command: deploy
+          command: pages deploy
+          project-name: agentic-portfolio
+          directory: dist
