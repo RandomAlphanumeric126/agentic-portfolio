@@ -25,6 +25,8 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - vite build: 0 errors.
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
 - Feature branch: phase-6-same-model; main is origin/main. Not merged.
+- **SEO `lastmod` static fixture (Phase 2, §3.5 Minor):** `public/sitemap.xml` `lastmod` is a single deploy-set value (not regenerated at build). Source comment at lines 11–17 now documents it as a shared fixture across all 7 `<url>` entries; value `2026-12-19`. See `detail-07` ticket.
+```
 
 ### Build / DevOps — Live Server MIME-type empty-page fix
 
@@ -45,7 +47,7 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 ### Phase 4 — Content Model (data-driven)
 
 - Contract: src/types/project.ts — `export type Project` (`id`, `screenshots: string[]`, `title`, `description`, `tech: string[]`, optional `liveUrl?`, `repoUrl?`) plus optional `CardLink = "live" | "repo" | "none"` union.
-- Data store: src/data/projects.json — CMS root `{ "projects": Project[] }`, 2 placeholder projects (`agentic-portfolio`, `some-example`), relative screenshot paths `assets/screenshots/<id>.png`.
+- Data store: src/data/projects.json — CMS root `{ "projects": Project[] }`, 2 projects (`agentic-portfolio` real, `some-example` marked `"placeholder": true`), relative screenshot paths `assets/screenshots/<id>.png`. The `some-example` entry is a structural placeholder (data-driven card demo); real content lands in Phase 5 (§3.4 Minor).
 - Screenshot assets: assets/screenshots/agentic-portfolio.png + assets/screenshots/some-example.png (valid 640×360, 16:9).
 - Test-first suite: tests/data/projects.spec.ts validates projects.json conforms to Project; 6 test files / 11 tests, green.
 - Gate: JSON-vs-Type contract stays in sync (R1, R4, R6).
