@@ -2,9 +2,8 @@
 
 ## Current Phase
 
-Phase 7 — Quality Gate & Hardening (complete).
 
-Section 2 (CI Quality Gate) is complete: `ci.yml` verified as a true merge gate — all 5 gates (`tsc --noEmit`, ESLint, Prettier, Vitest, `vite build`) exit non-zero on red; branch triggers include `main` + `pull_request`; local replication of every gate is green. CI is green on every `main` push.
+Phase 7 — Quality Gate & Hardening (complete). Section 2 (CI Quality Gate) is complete: `ci.yml` verified as a true merge gate — all 5 gates (`tsc --noEmit`, ESLint, Prettier, Vitest, `vite build`) exit non-zero on red; branch triggers include `main` + `pull_request`; local replication of every gate is green. CI is green on every `main` push.
 
 > **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
 
@@ -14,6 +13,13 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 > (CI gate scope: tsc, eslint on `src/ tests/`, prettier, vitest on `tests/`; `vite build` is now in CI as a final verification of the shipped Cloudflare Pages bundle (R2 "build is always green") — added after vitest run. "Gates green" now also verifies the built theme logic (Phase 3), exercised by the moved theme suites.)
 
 > **Section 2 — CI Quality Gate verified.** `.github/workflows/ci.yml` is a correct merge gate. `on.push.branches: [main]` + `pull_request`; Node 20 + `npm ci`. Steps run sequentially (non-zero aborts the job): `tsc --noEmit`, `npx eslint src/ tests/`, `npx prettier --check . --fix`, `npx vitest run`, `npx vite build`. All 5 exit non-zero on red. Prettier's scoped `--check .` runs green; empirically `prettier --check wrangler.toml` alone fails ("No parser", exit 2), but the Worker TOML config is excluded from the CI run — no parser failure. CI-consistency check passed. Every locally replicated gate exits 0 (tsc, eslint, prettier, vitest = 119/15, vite build, wrangler dry-run). No CI-file or package.json changes were required.
+
+### Deployment — Cloudflare Pages Node.js version fix
+
+- Problem: `npx wrangler deploy` failed in Cloudflare Pages CI — *Wrangler requires at least Node.js v22.19.0. You are using v20.20.2.*
+- Root cause: `wrangler@4.176.0` (and its `undici`/`miniflare`/`@cloudflare/workers-utils`/`@cloudflare/kv-asset-handler` deps) require Node `>= 22.19.0`, but `cloudflare/wrangler-action@v2` defaults to Node 20 and `.nvmrc`/`.node-version` pinned `20`.
+- Fix: `deploy.yml` now sets `node-version: 22` on the wrangler step; `.nvmrc` and `.node-version` bumped `20` → `22`. CI `ci.yml` gate (Node 20) left untouched — Vite/TS/eslint/prettier/vitest all run on Node 20 and are green; the build step of the deploy workflow is independent of wrangler's Node requirement.
+- Verification: run `npx wrangler deploy --dry-run` locally with Node 22.
 
 ## Completed
 
