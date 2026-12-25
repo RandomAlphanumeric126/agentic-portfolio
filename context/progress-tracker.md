@@ -26,7 +26,7 @@ All 7 tooling gates pass: tsc, eslint, prettier, vitest, vite build, wrangler dr
 - wrangler dry-run: 0 errors (Worker buildable; email-gateway vars declared).
 - Feature branch: phase-6-same-model; main is origin/main. Not merged.
 - **SEO `lastmod` static fixture (Phase 2, §3.5 Minor):** `public/sitemap.xml` `lastmod` is a single deploy-set value (not regenerated at build). Source comment at lines 11–17 now documents it as a shared fixture across all 7 `<url>` entries; value `2026-12-19`. See `detail-07` ticket.
-```
+
 
 ### Build / DevOps — Live Server MIME-type empty-page fix
 
