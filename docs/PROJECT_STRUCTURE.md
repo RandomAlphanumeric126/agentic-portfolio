@@ -212,3 +212,86 @@ Everything else — dev-tooling config, SEO metadata, AI-workflow documentation,
 tickets — is **optional and fully removable** without affecting the build, the runtime, or the
 test suite. In practice the `context/` + `docs/` + `plans/` + `roadmap/` + `tickets/` trees are
 the most natural candidates for archival, since the project's runtime depends on none of them.
+
+---
+
+## Cleanup Recommendations
+
+The maps above establish *what is removable*; this section turns that into an action plan. Each
+item below is a candidate for deletion or archival. Tiers are ordered **lowest-hanging fruit first**:
+start at the top, work downward. Every entry here is already marked removable (no `build`, `run`,
+`test`, or `deploy` is broken by removing it).
+
+### Definitely remove (low-hanging fruit)
+
+Files and helper dirs that are pure leftovers — no longer consumed by any pipeline — with zero
+rationale for keeping.
+
+| Name | Purpose | Reason |
+| --- | --- | --- |
+| `.swift-version` | Swift version metadata (5.10) | Leftover copy-paste; unrelated to a TS/web Vite repo. |
+| `.python-version` | Python version pin (3.11) | No Python in the pipeline (Vite + wrangler only). |
+| `tests/fowt/` | Redundant FOWT helper barrels | Side copies of `src/theme/fowt.ts` (`index.ts` + re-test); real suite is `tests/fowt.spec.ts` / `tests/theme/`. |
+| `tests/hsl-shade-math/` | Redundant HSL math helper barrels | Side copies of `src/utils/hsl-shade-math.ts` (`index.ts` + `.spec.ts`); real suite is `tests/hsl-shade-math/`. |
+| `tests/link-resolution/` | Redundant link-resolution helper barrels | Side copies of `src/utils/link-resolution.ts`; real suite is `tests/link-resolution/`. |
+| `tests/smoke/` | Redundant smoke helper barrels | Side copies of `src/utils`; real suite is `tests/smoke.spec.ts`. |
+| `tests/theme/selection/` | Redundant selection helper barrels | Side copy of `src/theme/selection.ts`; real suite is `tests/theme/selection.spec.ts`. |
+| `tests/theme/toggle/` | Redundant toggle helper barrels | Side copy of `src/theme/toggle.ts`; real suite is `tests/theme/toggle.spec.ts`. |
+| `plans/` | 3 historical write-ups | One-time post-mortems (Cloudflare 405 / Node version); superseded by `docs/`; no active consumer. |
+| `tickets/completed/` | Archived tickets T-001 … T-011 | Fully historical; content folded into `docs/` + `context/`. |
+| `assets/screenshots/some-example.png` | Placeholder hero image | Placeholder; swap when a real placeholder shot is added. |
+
+### Remove (safe, lower value)
+
+Useful-but-nice files that cost little to drop. Keep only if you value the ergonomics.
+
+| Name | Purpose | Reason |
+| --- | --- | --- |
+| `.editorconfig` | Editor indent / EOL conventions | Style only; redundant with Prettier. |
+| `.gitattributes` | Git file-glob attribute rules | Informational; only hints endings/exports. |
+| `.pre-commit-config.yaml` | `pre-commit` hook config | Optional (Prettier/typecheck on commit); CI runs the equivalent. |
+| `.node-version` | Node version metadata | Optional convenience; `.nvmrc` already pins Node for tooling. |
+| `README.md` | Project docs | Not consumed by build/test; fold into `docs/` if kept. |
+
+### Keep
+
+Load-bearing or actively-consumed paths. Do **not** delete — archive or promote instead.
+
+| Name | Purpose | Reason |
+| --- | --- | --- |
+| `.prettierignore` | Paths Prettier skips | Consumed by format (`prettier --check`/`--write`). |
+| `.nvmrc` | Node version for `nvm` (22) | Consumed by `nvm` for tooling consistency. |
+| `.env.example` | Sample CI env vars (`PORT`) | Template for CI; kept for onboarding. |
+| `.env.local.example` | Sample local dev env vars | Template for local overrides; kept for onboarding. |
+| `public/robots.txt` | SEO crawler rules | Deploy-set; needed for SEO on Cloudflare. |
+| `public/sitemap.xml` | SEO sitemap | Deploy-set; static, needed for SEO indexing. |
+| `roadmap/` | High-level roadmap | Planning artifact; archived if planning moves elsewhere. |
+| `context/` (all six) | Six-context spec/seed docs | Actively consumed by `AGENTS.md`; `progress-tracker.md` is a living log. |
+| `tickets/T-012.md` | In-flight (Draft) | Active work ticket. |
+| `tickets/T-013.md` | In-flight (Draft) | Active work ticket. |
+| `tickets/T-014.md` | In-flight (Draft) | Active work ticket. |
+| `tickets/T-101-test-first-discipline-contract.md` | Test-first discipline contract | Discipline reference; actively cited in workflow. |
+| `tickets/TICKET-TEMPLATE.md` | Ticket skeleton | Used as the authoring template for new tickets. |
+
+> **Note on `tickets/completed/`:** its tickets T-001 … T-011 are historical *and* superseded —
+> **archive** (e.g. move under `tickets/archive/`) rather than delete, so the history survives.
+
+### Execution order (prioritized)
+
+- [ ] **Quick win (5 min):** remove `.swift-version`, `.python-version`, `.node-version`, `.editorconfig`, `.gitattributes`, `.pre-commit-config.yaml`
+- [ ] **Quick win (5 min):** remove `README.md` (or fold into `docs/`)
+- [ ] **Medium:** delete redundant `tests/**` helper dirs — `tests/fowt/`, `tests/hsl-shade-math/`, `tests/link-resolution/`, `tests/smoke/`, `tests/theme/selection/`, `tests/theme/toggle/`
+- [ ] **Medium:** delete `plans/` and `tickets/completed/`; archive the latter under `tickets/archive/`
+- [ ] **Low:** replace `assets/screenshots/some-example.png` placeholder
+- [ ] **Optional polish:** move `roadmap/` under `docs/` or archive; promote `tickets/TICKET-TEMPLATE.md` if the convention stabilizes
+
+### Before you delete
+
+1. **Commit or stash first** — run `git status`, ensure a clean tree or a focused stash/branch so removals are reversible.
+2. **Verify the pipeline still passes** — after removals, run `npx tsc --noEmit` and `npx vitest run`, plus `npm run build`, to confirm nothing broke.
+3. **Re-run the linters** — `npx prettier --check .`; if you edited `.prettierignore`, follow with `npx prettier --write .`.
+4. **Review git history** — `git log --oneline -- <path>` before removing a path, so useful history can be preserved in the archive.
+
+---
+
+*Appendix generated from the six-context removeability map.*
