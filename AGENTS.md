@@ -1,3 +1,17 @@
+## User's Profile
+
+Here are some important details about the user you will be working with. 
+
+- Entry-level frontend web developer
+- 'Fresher' graduate of CS
+- No professional work experience
+- Foundational knowledge of HTML/CSS and JavaScript  
+- Limited knowledge of React
+- Unfamiliar with backend development
+- Unfamiliar with technical jargon
+
+The user has requested that you describe complex topics in ways suitable for their experience level.
+
 ## Application Building Context
 
 **If you are a Senior or Mid level Agent**: Read the following files in order before implementing
