@@ -4,6 +4,17 @@
 
 Build this project incrementally using a spec-driven workflow. The specs in `context/` define what to build, how to build it, and the current state of progress. Always implement against these specs — do not infer or invent behavior from scratch.
 
+## Spec Writing Conventions
+
+Specs describe the desired end-state of a refinement — the destination, not a status report. A reader must not mistake a *planned* feature for a *done* one, so follow tense and scope discipline when writing one:
+
+- **Desired / to-be behavior** reads in the subjunctive / future — `shall be`, `to be`, `required`, `becomes`.
+- **Kept / existing behavior** is marked **KEEP** (or "existing", "unchanged").
+- **Removed behavior** is marked **REMOVE** (or "removed", "deleted").
+- **Brand-new behavior** is marked **NEW**.
+- **New / removed / changed** markers live at the spot of the change so a spec reads like a checklist of the work to do.
+- **Deferred / Expansion** and **Non-goals** sections capture what is intentionally *not* built.
+
 ## Scoping Rules
 
 - Work on one feature unit at a time.

@@ -15,3 +15,8 @@ node_modules
 
 # Vite production build output (regenerated on deploy via `npm run build` + wrangler)
 /dist/
+
+# Local environment secrets (e.g. private EMAIL_SENDER). Never committed to GitHub.
+.env
+.env.local
+.env*.local

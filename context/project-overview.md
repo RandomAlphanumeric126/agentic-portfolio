@@ -66,6 +66,7 @@ developer.
 
 - Backed by a Cloudflare Workers endpoint that parses JSON, validates, returns loading / success /
   error states as UI, and auto-generates a Subject line so submissions are recognizable in inbox.
+- **Detailed spec:** [`specs/components/contact-form.md`](../specs/components/contact-form.md) (Phase 8 refinement — email delivery, optional Phone, single dynamic status message, columnized fields, always-visible submit button).
 
 ### Responsive & Accessibility
 
