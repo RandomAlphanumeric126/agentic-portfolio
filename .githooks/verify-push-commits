@@ -1,2 +1,0 @@
-#!/bin/sh
-. "$(fixture)/.githooks/verify-push-commits.sh"
