@@ -4,6 +4,17 @@
 
 Build this project incrementally using a spec-driven workflow. The specs in `context/` define what to build, how to build it, and the current state of progress. Always implement against these specs — do not infer or invent behavior from scratch.
 
+## Branch & Change Workflow
+
+Always modify project files on a **topic branch**, never on `main` directly. Before editing any project file, follow these steps in order:
+
+1. **Create a new branch off `main`** before making any change. `git switch -c <branch-name>` creates and checks out a new branch from `main`.
+2. **Never work in the `main` branch directly** unless expressly instructed. `main` is the source-of-truth branch — content there is what gets deployed to production.
+3. **Never perform a merge.** Changes land in `main` **only** via a Pull Request (PR-only rule; no direct push). Open a PR, keep CI green, get an approving review, then merge.
+4. **Keep `progress-tracker.md` accurate to the actual built state** (not the intended/planned state) — record what is actually shipped on the branch, not what is planned.
+
+> Rationale: `main` deploys to production, so keep it stable; the PR gate stops untested, unreviewed changes from landing. See `docs/version-control.md` for the full PR → Merge → CI flow.
+
 ## Spec Writing Conventions
 
 Specs describe the desired end-state of a refinement — the destination, not a status report. A reader must not mistake a *planned* feature for a *done* one, so follow tense and scope discipline when writing one:
