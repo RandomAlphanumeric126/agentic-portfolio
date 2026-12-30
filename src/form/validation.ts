@@ -1,14 +1,15 @@
-// src/form/validation.ts — pure form-logic gate for /api/contact (Phase 6).
+// src/form/validation.ts — pure form-logic gate for /api/contact (Phase 6/8).
 //
 // Reusable by the Cloudflare Worker (server side) and the front-end form client.
 // Contract (context/code-standards.md §5):
-//   fields: name, email, message — all required; email validated as a real address.
+//   fields: name, email, message — all required; email validated as a real address;
+//     phone OPTIONAL (light format if entered, never a hard failure).
 //   subject is generated deterministically by the Worker (see generateSubject).
 //   response shape: { status: "success" | "error", message?: string, httpStatus: number }.
 //   malformed JSON -> 400 (a typed result, never a throw).
 //
-// Validation helpers are named exports (per code-standards §2); the module default-export
-// is the validate entrypoint, keeping parse/generate as named helpers. `verbatimModuleSyntax`
+// Validation helpers are named exports (per code-standards §2); no default export — this
+// module is a collection of pure utilities/types, so all exports are named. `verbatimModuleSyntax`
 // is on, so types are imported via `import type` and values via `import`. No `any` — unknown
 // at the boundary, then narrowed by a type guard.
 
@@ -28,6 +29,7 @@ export interface ContactInput {
   name?: string;
   email?: string;
   message?: string;
+  phone?: string;
   subject?: string;
 }
 
@@ -66,9 +68,25 @@ export function isEmailAddress(value: unknown): value is string {
 }
 
 /**
+ * Light phone format check (NEW): accepts digits, spaces, `+`, `(`, `)`, `-`, `.`. This is a
+ * *light* shape check — never a hard failure (its result is used for reporting only), so it
+ * runs on the trimmed value against the pattern below. `undefined`/non-string is treated as
+ * "missing" (returns false), but callers treat a false result as non-blocking.
+ */
+export function isPhoneLike(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  return /^[0-9 +()+.-]*$/.test(value.trim());
+}
+
+/**
  * Validate the contact payload: required name/email/message present + well-formed; email a
- * real address. Fail fast (first missing field in name → email → message order). Always a
- * typed result; never throws.
+ * real address. Phone is OPTIONAL: when a trimmed, non-empty value is present, a light format
+ * check (`isPhoneLike`) runs *for reporting* — its failure is non-blocking, so a malformed phone
+ * still yields success 200 and the value is simply carried to the email. Always a typed result;
+ * never throws.
+ *
+ * Fail fast (first missing field in name → email → message order). The typed 400 is reserved for
+ * the required fields; a phone that is present but malformed never returns an error.
  */
 export function validateContact(payload: unknown): ContactValidationResult {
   if (!isNonEmptyObject(payload)) {
@@ -114,6 +132,11 @@ export function validateContact(payload: unknown): ContactValidationResult {
     };
   }
 
+  // OPTIONAL phone: a light format check runs *for reporting* when present, but its failure is
+  // non-blocking — a malformed (or empty/absent) phone still yields success 200. Nothing to
+  // assert, so this is a no-op assertion point; the value is carried to the email by the caller.
+  void isPhoneLike(typeof p.phone === "string" ? p.phone.trim() : p.phone);
+
   return {
     status: "success",
     httpStatus: OK,
@@ -142,23 +165,15 @@ export function parseContactJSON(raw: string): ContactValidationResult {
 
 /**
  * Deterministically derive the inbound-email subject for triage.
- * Priority: explicit `subject` (trimmed) → `name` → `email` → "New Contact".
- * Pure + idempotent: identical input always yields identical output.
+ * Priority: `name` → "Someone saw your portfolio and is reaching out".
+ * Pure + idempotent: identical input always yields identical output. Phone stays out of the
+ * subject. The on-form Subject field is removed, so there is no explicit-subject branch.
  */
 export function generateSubject(payload: unknown): string {
   const p = isNonEmptyObject(payload) ? payload : {};
-  const subject = isNonEmptyString(p.subject)
-    ? (p.subject as string).trim()
-    : "";
-  if (subject) return subject;
-
   const name = isNonEmptyString(p.name) ? (p.name as string).trim() : "";
-  if (name) return `Contact: ${name}`;
-
-  const email = isNonEmptyString(p.email) ? (p.email as string).trim() : "";
-  if (email) return `Contact: ${email}`;
-
-  return "New Contact";
+  if (name) return `${name} saw your portfolio and is reaching out`;
+  return "Someone saw your portfolio and is reaching out";
 }
 
 /** Runtime type guard: is `value` a non-null, non-array object? */

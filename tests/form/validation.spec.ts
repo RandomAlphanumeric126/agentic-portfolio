@@ -6,12 +6,14 @@ import {
   generateSubject,
   isNonEmptyString,
   isEmailAddress,
+  isPhoneLike,
 } from "../../src/form/validation";
 
-// Form Validation Suite (Phase 6, test-first / red -> green).
+// Form Validation Suite (Phase 6/8, test-first / red -> green).
 //
 // Pure-logic gate at the boundary of the /api/contact contract:
 //   parse a raw JSON body, require name/email/message (email = a real address),
+//   phone OPTIONAL (light format if entered, never a hard failure),
 //   reject malformed JSON with 400, and deterministically derive a triage subject.
 // Exact-value + boundary assertions; no approximations. No jsdom — direct calls.
 // `as const` keeps the status union literal in the assertions below.
@@ -229,50 +231,116 @@ describe("parseContactJSON — raw string -> typed result (malformed JSON = 400,
   });
 });
 
-describe("generateSubject — deterministic triage subject from name/subject/email", () => {
-  it("uses an explicit `subject` when present (highest priority)", () => {
+describe("generateSubject — name-based triage subject (Phone OUT of the subject)", () => {
+  it("emits a name-based subject when `name` is present", () => {
+    const result = generateSubject({ name: "Jane Doe", email: "a@b.com" });
+    expect(result).toBe("Jane Doe saw your portfolio and is reaching out");
+  });
+
+  it("falls back to the neutral default when `name` is empty", () => {
+    const result = generateSubject({ email: "a@b.com" });
+    expect(result).toBe("Someone saw your portfolio and is reaching out");
+  });
+
+  it("falls back to the neutral default when nothing is present", () => {
+    const result = generateSubject({});
+    expect(result).toBe("Someone saw your portfolio and is reaching out");
+  });
+
+  it("trims the `name` it derives from (deterministic)", () => {
+    const result = generateSubject({ name: "  Amy Lee  " });
+    expect(result).toBe("Amy Lee saw your portfolio and is reaching out");
+  });
+
+  it("ignores `phone` (phone stays out of the subject)", () => {
+    const result = generateSubject({
+      name: "Jane Doe",
+      email: "a@b.com",
+      phone: "555-0100",
+    });
+    expect(result).toBe("Jane Doe saw your portfolio and is reaching out");
+  });
+
+  it("does NOT use an explicit subject (the on-form Subject field is removed)", () => {
     const result = generateSubject({
       name: "A",
       email: "a@b.com",
       subject: "Portfolio Inquiry",
     });
-    expect(result).toBe("Portfolio Inquiry");
-  });
-
-  it("falls back to `name` when no explicit subject is given", () => {
-    const result = generateSubject({ name: "Jane Doe", email: "a@b.com" });
-    expect(result).toBe("Contact: Jane Doe");
-  });
-
-  it("falls back to `email` when no subject/name is given", () => {
-    const result = generateSubject({ email: "a@b.com" });
-    expect(result).toBe("Contact: a@b.com");
-  });
-
-  it("falls back to a neutral default when nothing is present", () => {
-    const result = generateSubject({});
-    expect(result).toBe("New Contact");
-  });
-
-  it("trims the inputs it derives from (deterministic)", () => {
-    const result = generateSubject({
-      name: "  Amy Lee  ",
-      email: "  amy@example.com  ",
-    });
-    expect(result).toBe("Contact: Amy Lee");
-  });
-
-  it("ignores an empty `subject` and falls back to `name`", () => {
-    const result = generateSubject({
-      name: "A",
-      email: "a@b.com",
-      subject: "   ",
-    });
-    expect(result).toBe("Contact: A");
+    expect(result).toBe("A saw your portfolio and is reaching out");
   });
 
   it("produces identical output for identical input (determinism)", () => {
     const payload: ContactInput = { name: "A", email: "a@b.com" };
     expect(generateSubject(payload)).toBe(generateSubject(payload));
+  });
+});
+
+describe("isPhoneLike — light format check (digits, spaces, + ( ) - .)", () => {
+  const valid = [
+    "555-0100",
+    "(555) 0100",
+    "5550100",
+    "+1 (555) 010-0000",
+    "555.010.0000",
+    "555 0100",
+  ];
+  valid.forEach((value) => {
+    expect(isPhoneLike(value)).toBe(true);
+  });
+
+  it("returns true for phone-like strings and false for non-phone-like", () => {
+    expect(isPhoneLike("555-0100")).toBe(true);
+    expect(isPhoneLike("abc")).toBe(false);
+    expect(isPhoneLike("555-0100  ")).toBe(true); // leading/trailing trimmed
+  });
+
+  it("treats non-string / missing values as false", () => {
+    expect(isPhoneLike(42)).toBe(false);
+    expect(isPhoneLike(null)).toBe(false);
+    expect(isPhoneLike(undefined)).toBe(false);
+    expect(isPhoneLike({})).toBe(false);
+  });
+});
+
+describe("validateContact — optional, non-blocking phone", () => {
+  it("accepts a valid phone and returns success 200", () => {
+    const result = validateContact({
+      name: "A",
+      email: "a@b.com",
+      message: "m",
+      phone: "555-0100",
+    });
+    expect(result.status).toBe("success");
+    expect(result.httpStatus).toBe(200);
+  });
+
+  it("accepts a phone even when malformed (light check is NON-BLOCKING)", () => {
+    const result = validateContact({
+      name: "A",
+      email: "a@b.com",
+      message: "m",
+      phone: "not-a-phone",
+    });
+    expect(result.status).toBe("success");
+    expect(result.httpStatus).toBe(200);
+  });
+
+  it("ignores an empty / absent phone (still success 200)", () => {
+    const result = validateContact({
+      name: "A",
+      email: "a@b.com",
+      message: "m",
+    });
+    expect(result.status).toBe("success");
+    expect(result.httpStatus).toBe(200);
+
+    const emptyPhone = validateContact({
+      name: "A",
+      email: "a@b.com",
+      message: "m",
+      phone: "",
+    });
+    expect(emptyPhone.status).toBe("success");
   });
 });

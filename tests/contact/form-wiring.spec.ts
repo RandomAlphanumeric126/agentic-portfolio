@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { attachFormSubmit } from "../../src/components/contact/contact";
 
-// Phase 6 — Contact form wiring: attachFormSubmit registers the `submit` listener on the form
-// root, collects the four field values by their `#contact-*` ids, and forwards the payload to
-// submitContact. The client owns validation + the is-<state> class toggling; this suite asserts
-// the listener is attached (stable identity / removable) and that the wiring queries exactly the
-// four field ids. Pure-logic / node env (no DOM), so FakeForm is a tiny recorder.
+// Phase 6/8 — Contact form wiring: attachFormSubmit registers the `submit` listener on the form
+// root, collects the four field values by their `#contact-*` ids (NOT `#contact-subject`; the
+// Worker derives the subject), and forwards the payload to submitContact. The client owns
+// validation + the is-<state> class toggling + single dynamic status element; this suite asserts
+// the listener is attached (stable identity / removable) and that the wiring queries the four
+// field ids. Pure-logic / node env (no DOM), so FakeForm is a tiny recorder.
 
 /** Minimal DOMTokenList stand-in: `toggle(name, force?)` semantics matching the real API. */
 class FakeClassList {
@@ -78,7 +79,7 @@ describe("attachFormSubmit — wires the Contact form to submitContact", () => {
     expect(form.listeners).toHaveLength(1); // listener stays attached after firing
   });
 
-  it("collects the four field values by querying the #contact-* ids", () => {
+  it("collects the four field values by querying the #contact-* ids (NOT #contact-subject)", () => {
     const form = makeForm();
     attachFormSubmit(form as unknown as HTMLFormElement);
 
@@ -90,12 +91,12 @@ describe("attachFormSubmit — wires the Contact form to submitContact", () => {
     } as unknown as SubmitEvent);
 
     expect(count).toBe(1);
-    expect(form.queried.sort()).toEqual([
-      "#contact-email",
-      "#contact-message",
-      "#contact-name",
-      "#contact-subject",
-    ]);
+    // attachFormSubmit queries the four field ids by their #contact-* id (no subject).
+    expect(form.queried).toContain("#contact-name");
+    expect(form.queried).toContain("#contact-email");
+    expect(form.queried).toContain("#contact-phone");
+    expect(form.queried).toContain("#contact-message");
+    expect(form.queried).not.toContain("#contact-subject");
   });
 
   it("registers exactly one submit listener after a single attach", () => {

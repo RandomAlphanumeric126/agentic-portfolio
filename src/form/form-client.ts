@@ -1,10 +1,14 @@
-// src/form/form-client.ts — front-end Workers client for /api/contact (Phase 6).
+// src/form/form-client.ts — front-end Workers client for /api/contact (Phase 6/8).
 //
 // Single concern: POST the form's JSON body to the Worker route (/api/contact), show `loading`
 // locally while the POST is in flight, and map the Worker's { status, message?, httpStatus }
 // response to an observable form state via a pure `switch` (mapWorkerResponse): the success branch
 // → is-success, everything else (the `default:`) → generic is-error. The three state classes
 // (is-loading / is-success / is-error) are toggled on the <form> root by applyState.
+//
+// The single dynamic status element (#contact-status-text, set + colored by JS on response) is
+// shown while not loading. Message text: success → "Thanks! We'll be in touch."; error →
+// "Something went wrong." (see spec §6.2).
 //
 // The shared Validator (src/form/validation) is reused client-side for fail-fast validation before
 // POSTing; the Worker re-validates at the boundary. No email-gateway logic here (deferred to the
@@ -25,9 +29,31 @@ import type { ContactResponse } from "../../workers/form";
  */
 export type FormState = "loading" | "success" | "error";
 
-/** The state class a FormState renders on the form root: `is-<state>` (is-loading / is-success / is-error). */
-function stateClass(state: FormState): string {
-  return `is-${state}`;
+/** The color modifier class applied to the single status element per state. */
+export type StatusTextModifier = "success" | "error";
+
+/** The public status messages (spec §6.2). Kept in the single-source-of-truth JS layer. */
+const STATUS_TEXT: Record<FormState, string> = {
+  loading: "",
+  success: "Thanks! We'll be in touch.",
+  error: "Something went wrong.",
+};
+
+/**
+ * The single dynamic status element: set its text + color modifier class for the given state.
+ * Shows the status text only while a non-loading state is active; hides it while loading. Pure +
+ * idempotent — the single source of truth for what the visitor sees.
+ *
+ * @param form the <form> root carrying the is-* state classes.
+ * @param state the state to render (loading | success | error).
+ */
+export function showStatus(form: HTMLFormElement, state: FormState): void {
+  const el = form.querySelector("#contact-status-text");
+  if (!el) return;
+  const textEl = el as HTMLParagraphElement;
+  textEl.textContent = STATUS_TEXT[state];
+  textEl.classList.toggle("c-form__status-text--success", state === "success");
+  textEl.classList.toggle("c-form__status-text--error", state === "error");
 }
 
 /**
@@ -58,15 +84,16 @@ export function applyState(form: HTMLFormElement, state: FormState): void {
   form.classList.toggle("is-loading", false);
   form.classList.toggle("is-success", false);
   form.classList.toggle("is-error", false);
-  form.classList.toggle(stateClass(state), true);
+  form.classList.toggle(`is-${state}`, true);
 }
 
 /**
  * Submit the contact form to the Worker. Validates the body client-side (fail fast), then POSTs to
- * /api/contact, shows `loading` while in flight, and maps the response to the form state.
+ * /api/contact, shows `loading` while in flight, maps the response to the form state, and sets the
+ * single dynamic status element (#contact-status-text) text + color class on the response.
  *
  * @param form the <form> root carrying the is-* state classes.
- * @param data the form's JSON body (name/email/message/subject).
+ * @param data the form's JSON body (name/email/phone/message; phone optional).
  */
 export async function submitContact(
   form: HTMLFormElement,
@@ -80,6 +107,7 @@ export async function submitContact(
   );
   if (validation.status === "error") {
     applyState(form, "error");
+    showStatus(form, "error");
     return;
   }
 
@@ -93,9 +121,11 @@ export async function submitContact(
     const payload = (await res.json()) as ContactResponse;
     const state = mapWorkerResponse(payload);
     applyState(form, state);
+    showStatus(form, state);
   } catch {
     // Network / unparseable-boundary failure: map to the generic error state.
     applyState(form, "error");
+    showStatus(form, "error");
   }
 }
 

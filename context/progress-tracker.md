@@ -5,6 +5,8 @@
 
 Phase 7 — Quality Gate & Hardening (complete). Section 2 (CI Quality Gate) is complete: `ci.yml` verified as a true merge gate — all 5 gates (`tsc --noEmit`, ESLint, Prettier, Vitest, `vite build`) exit non-zero on red; branch triggers include `main` + `pull_request`; local replication of every gate is green. CI is green on every `main` push.
 
+Phase 8 — Contact Form Refinement (in progress). Front-end refinement of the Contact section per `specs/components/contact-form.md`: added an optional Phone field, removed the on-form Subject field, fixed the initial-load button-visibility bug (form now loads in base state), and replaced the dual status elements with a single dynamic `#contact-status-text` element. Shared `src/form/validation.ts` gains `isPhoneLike` + new `generateSubject` wording (also the seam the Worker imports). Separate subagent owns the Worker Email Delivery (`workers/form.ts`, `wrangler.toml`).
+
 > **Built-state correction — theme layer built.** Theme is Phase 3 (light + dark), now implemented. `src/theme/selection.ts` (`getSelectedTheme()` reads `matchMedia` → `name: "light"|"dark"`, `role: "nav"`), `src/theme/toggle.ts` (real `toggleTheme()` flips `html[data-theme]` + persists `localStorage["theme"]` via `applyTheme()`), and `src/theme/fowt.ts` (`getFowtTheme()` reads `localStorage` with system fallback + `bindInitialTheme()` no-flash bootstrap). `index.html` line 26 now holds the synchronous no-flash inline `<script>` (R5). The theme Vitest assertions were moved OFF the shim onto `src/theme/`; `getFowtTheme`/`getSelectedTheme` are real, untested-stub-free. `nav.ts` local toggle logic remains the real UI (out of scope here). Reconciled below.
 
 ## Goal
@@ -149,6 +151,20 @@ None.
 ## Next Up
 
 Phase 7 complete; nothing outstanding.
+
+### Phase 8 — Contact Form Refinement — complete (branch `phase-8-contact-form-refinement`)
+
+Refined the Contact section to the spec (`specs/components/contact-form.md`) — FRONT-END scope only (Worker Email Delivery is a separate subagent, out of scope; `wrangler.toml`, `package.json` deps, and `workers/` untouched).
+
+- **Phone field NEW / Subject field REMOVED.** `src/components/contact/contact.ts` `mount()` now emits 4 fields (Name, Email, **Phone**, Message); the on-form `#contact-subject` input is gone. Phone: `type="tel"`, `placeholder="555-0100"`, stacked label "Phone", **optional** (`required: false` → no `aria-required`). `attachFormSubmit()` collects the four ids `#contact-name`, `#contact-email`, `#contact-phone`, `#contact-message` (not `#contact-subject`) and includes `phone` only when trimmed & non-empty.
+- **Initial-load button-visibility bug FIXED.** `mount()` seeds all three state classes then JS `remove`s them so the form loads in its base state (button visible, no dim, no success/error text). The three `is-*` classes remain CSS-readable; JS is the single source of truth.
+- **Single dynamic status element.** Removed the separate `#contact-status-error` (+duplicate success) element; one `<p id="contact-status-text" class="c-form__status-text">`, EMPTY on load. `src/form/form-client.ts` adds `showStatus()` which sets `statusText.textContent` + the color modifier class (`c-form__status-text--success` / `--error`, removing the other) on response. Success text "Thanks! We'll be in touch."; error "Something went wrong." (unchanged).
+- **`src/form/validation.ts` (shared, also imported by the Worker):** added `isPhoneLike(value: unknown)` (regex `/^[0-9 +()+.-]*$/` on the trimmed value — light format, never a hard failure); added `phone?: string` to `ContactInput`; rewrote `generateSubject` to the new name-only wording. Still a pure + idempotent named-export module (no spurious default export).
+- **`src/components/contact/contact.css`:** removed the 2-column desktop `grid-template-columns` grid (single column on all breakpoints) and the desktop span rules; `.c-form__status-text` shown on `.is-success`/`.is-error`, hidden while `.is-loading`; `is-loading .c-form__cta { visibility: hidden }` (button hidden only in flight) and base state (button visible, form opaque) kept; phone field reuses `.c-field`; `min-height: 44px` + `:focus-visible` kept on all controls.
+- **Tests updated** to match: `tests/form/validation.spec.ts` (new `generateSubject` wording, phone optional + light format), `tests/contact/contact.spec.ts` (4 fields, single empty status element, button visible on load), `tests/contact/form-wiring.spec.ts` (four field ids, not subject), `tests/form/state-mapper.spec.ts` (single dynamic status element `showStatus`).
+- **NOT changed (separate subagent):** `workers/form.ts`, `tests/workers/form.spec.ts`, `wrangler.toml`, `package.json` deps, Cloudflare Email API. The shared `generateSubject`/`isPhoneLike`/`phone` additions in `src/form/validation.ts` are the seam the Worker imports.
+- **Verified green:** `npx tsc --noEmit` (0), `npx vitest run tests/contact tests/form` (63/63), `npx prettier --check .` (0), `npx eslint src/ tests/` (0). Note: `npx vitest run` (all) reports 4 failures in the Worker's `tests/workers/form.spec.ts` — that suite is owned by the Worker subagent and will be brought green by it (out of this unit's scope).
+- Shipped on `phase-8-contact-form-refinement`.
 
 ### Deployment — Cloudflare Pages 405 / `wrangler deploy` entry-point fix (Option B, RESOLVED)
 
