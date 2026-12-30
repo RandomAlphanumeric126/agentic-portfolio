@@ -69,6 +69,27 @@ Update the relevant `context/` spec whenever implementation changes:
 
 Progress state must reflect the actual state of the implementation, not the intended state.
 
+## Scratch Space & Workspace Boundary
+
+Agents operate **inside the local workspace only**. Keep all scratch / intermediate files inside the project and clean them up when done.
+
+### Use the local `temp/` directory (not the system `tmp/`)
+
+- When you need scratch space (draft files, intermediate build output, copied fixtures, logs, test payloads), use the project-local `temp/` directory at the **workspace root** — never the OS `/tmp/` directory.
+- `temp/` lives next to `src/`, `dist/`, and `node_modules/`. Reference it as a path **relative to the workspace root**, e.g. `temp/draft.txt`, `temp/build-output/`.
+- `temp/` is scratch-only: populate it, read from it, and **delete its contents when the work is done** so it does not accumulate junk. A `.gitkeep` marker is committed so the empty directory exists even when clean.
+- `temp/` is git-ignored (see `.gitignore`) — scratch files are never committed, so you are free to write and overwrite freely without polluting the repo.
+- **Why:** `temp/` is deterministic and editor-visible, keeps every file you create inside the workspace (see below), and avoids OS-specific `/tmp/` paths that land outside the project.
+
+### Do not work outside the workspace
+
+- **The workspace root is the project boundary.** Treat `/home/Jon/Projects/Web/portfolio_six-context-method` as the limit of your file operations.
+- Do not read, write, edit, or create files **outside** the workspace — e.g. in the home directory (`~/`), `~/Desktop`, `/tmp/`, or an unrelated project. Do not edit project files by copying them to `tmp/`, modifying them there, and copying them back.
+- Do not run commands from, or create scratch artifacts in, a directory other than the workspace root. If you must run a command rooted elsewhere (e.g. `npm install` in a sibling project), `cd` into it — but still keep all *edits* to this project's files inside its tree.
+- **Why:** changes outside the workspace are not tracked by git, are not covered by the build/CI gates, and are not deployed. Everything that matters for this project lives inside the workspace.
+
+> Practical loop: make a change inside the workspace → verify (build, tests, lint, prettier) inside the workspace → clean up `temp/` → ship via the branch / PR workflow above.
+
 ## Before Moving to the Next Unit
 
 1. The current unit works end to end within its defined scope.
