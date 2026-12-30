@@ -10,7 +10,7 @@ customModes:
 
       Use it when a parent session needs to parallelize work or isolate a specific, bounded task (e.g., implement one feature, fix one set of related bugs, migrate one module, write tests for a component) so the subagent can operate independently and without scope creep.
 
-      Prefer subagent mode over the default code mode when you want the spawned instance to have a dedicated, purpose-built context for single-task execution. Do NOT use it for the main session, for planning/architecture work, or for tasks that require broad, cross-cutting decisions.
+      Prefer this mode over code mode for spawned subagents. Do NOT use it for the main session, for planning/architecture work, or for tasks that require broad, cross-cutting decisions.
     description: Dedicated mode for spawned subagents to execute focused, delegated coding tasks independently.
     customInstructions: |-
       Behavioral expectations:
