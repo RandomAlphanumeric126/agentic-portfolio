@@ -31,10 +31,7 @@ export function mount(): HTMLElement {
   // Form root carries the three state classes (JS toggles them; Worker is the source of truth).
   const form = document.createElement("form");
   form.classList.add("c-form");
-  // Seed all three state classes, then clear the non-active ones so the form loads in its
-  // base state (button visible, no dim, no success/error text). CSS reads the is-<state>
-  // selectors; JS is the single source of truth for which state is active.
-  form.classList.add("is-loading", "is-success", "is-error");
+  // Clear the state classes so the form loads in its base state (no dim, no success/error text).
   form.classList.remove("is-loading", "is-success", "is-error");
   form.setAttribute("role", "form");
   // Phase 8: JS toggles is-loading/is-success/is-error; Worker is the source of truth.
