@@ -97,7 +97,7 @@ describe("handleContact — valid payload -> 200 success + env.EMAIL.send", () =
       buildRequest({
         name: "Amy Lee",
         email: "amy@example.com",
-        phone: "555-0100",
+        phone: "(555) 010-0000",
         message: "Hi there",
       }),
       env,
@@ -107,8 +107,8 @@ describe("handleContact — valid payload -> 200 success + env.EMAIL.send", () =
 
     expect(response.status).toBe(200);
     expect(data.subject).toBe("Amy Lee saw your portfolio and is reaching out");
-    expect(message.text).toContain("Phone: 555-0100");
-    expect(message.html).toContain("555-0100");
+    expect(message.text).toContain("Phone: (555) 010-0000");
+    expect(message.html).toContain("(555) 010-0000");
   });
 
   it("is idempotent: identical input yields the same subject and sends once", async () => {
@@ -158,7 +158,7 @@ describe("handleContact — new subject wording", () => {
       buildRequest({
         name: "Jane Doe",
         email: "a@b.com",
-        phone: "555-0100",
+        phone: "(555) 010-0000",
         message: "m",
       }),
       env,

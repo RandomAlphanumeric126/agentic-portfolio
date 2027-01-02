@@ -58,7 +58,7 @@ export function mount(): HTMLElement {
     id: "contact-phone",
     label: "Phone",
     type: "tel",
-    placeholder: "555-0100",
+    placeholder: "(555) 010-0000",
     name: "phone",
     required: false,
   });

@@ -218,7 +218,7 @@ describe("mount — fields", () => {
     expect(allText).not.toContain("Subject");
   });
 
-  it("emits a tel #contact-phone field with placeholder 555-0100", () => {
+  it("emits a tel #contact-phone field with placeholder (555) 010-0000", () => {
     const section = mount();
     const fields = collect(section as MiniNode, ".c-field");
     const phoneInput = fields
@@ -229,7 +229,7 @@ describe("mount — fields", () => {
     expect(phoneInput).toBeDefined();
     expect((phoneInput as unknown as { type: string }).type).toBe("tel");
     expect((phoneInput as unknown as { placeholder: string }).placeholder).toBe(
-      "555-0100",
+      "(555) 010-0000",
     );
     // Phone is OPTIONAL → no aria-required on it.
     expect(phoneInput!.getAttribute("aria-required")).toBeNull();

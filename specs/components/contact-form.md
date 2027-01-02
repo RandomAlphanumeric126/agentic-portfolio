@@ -34,7 +34,7 @@ The form **shall be fully columnized**: every field sits on its own full-width r
 **Sub — Subject field REMOVED from the form.** The on-form "Subject" field (`#contact-subject`) **shall be deleted**; the Worker generates the subject deterministically (see §4), so it is never collected on the form. The `attachFormSubmit` wiring **shall stop querying** `#contact-subject`.
 
 ### 2.1 Phone field (NEW)
-- `type = "tel"`, placeholder `"555-0100"`, stacked label "Phone".
+- `type = "tel"`, placeholder `"555) 010-0000"`, stacked label "Phone".
 - Optional (not `aria-required = true`). When a value is present, a **light** format validation runs (accepts digits, spaces, `+`, `(`, `)`, `-`, `.`) — but it is never a hard failure if the shape is unusual; the value is simply carried to the email body.
 - Included in the email body.
 

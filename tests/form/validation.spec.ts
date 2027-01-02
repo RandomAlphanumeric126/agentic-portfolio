@@ -256,7 +256,7 @@ describe("generateSubject — name-based triage subject (Phone OUT of the subjec
     const result = generateSubject({
       name: "Jane Doe",
       email: "a@b.com",
-      phone: "555-0100",
+      phone: "(555) 010-0000",
     });
     expect(result).toBe("Jane Doe saw your portfolio and is reaching out");
   });
@@ -309,7 +309,7 @@ describe("validateContact — optional, non-blocking phone", () => {
       name: "A",
       email: "a@b.com",
       message: "m",
-      phone: "555-0100",
+      phone: "(555) 010-0000",
     });
     expect(result.status).toBe("success");
     expect(result.httpStatus).toBe(200);
