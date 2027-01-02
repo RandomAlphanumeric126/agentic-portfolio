@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContactResponse, FormState } from "../../src/form/form-client";
-import { applyState, mapWorkerResponse } from "../../src/form/form-client";
+import {
+  applyState,
+  mapWorkerResponse,
+  showStatus,
+} from "../../src/form/form-client";
 
 // Phase 6 — Contact Form Worker client: the pure state-mapper (test-first / red -> green).
 //
@@ -106,5 +110,59 @@ describe("applyState — toggles the three form-state classes on the form root",
     expect(form.classList.contains("is-success")).toBe(false);
     expect(form.classList.contains("is-error")).toBe(true);
     expect(form.classList.contains("is-loading")).toBe(false);
+  });
+});
+
+describe("showStatus — the single dynamic status element (#contact-status-text)", () => {
+  // A minimal status-element stand-in with textContent + a set-backed classList.
+  class FakeStatusText {
+    textContent = "";
+    set = new Set<string>();
+    add(cls: string) {
+      this.set.add(cls);
+    }
+    remove(cls: string) {
+      this.set.delete(cls);
+    }
+    contains(cls: string) {
+      return this.set.has(cls);
+    }
+    classList = {
+      toggle: (name: string, force?: boolean) => {
+        const shouldAdd = force === undefined ? !this.set.has(name) : force;
+        if (shouldAdd) this.set.add(name);
+        else this.set.delete(name);
+      },
+    };
+  }
+  type FakeForm = {
+    querySelector: (sel: string) => FakeStatusText | null;
+  };
+  function makeForm(): FakeForm & { status: FakeStatusText } {
+    const status = new FakeStatusText();
+    return {
+      status,
+      querySelector: (sel) => (sel === "#contact-status-text" ? status : null),
+    };
+  }
+
+  it("sets the correct message text on the single dynamic element", () => {
+    const form = makeForm();
+    showStatus(form as unknown as HTMLFormElement, "success");
+    expect(form.status.textContent).toBe("Thanks! We'll be in touch.");
+    showStatus(form as unknown as HTMLFormElement, "error");
+    expect(form.status.textContent).toBe("Something went wrong.");
+  });
+
+  it("adds the success color class only on success and error only on error", () => {
+    const form = makeForm();
+
+    showStatus(form as unknown as HTMLFormElement, "success");
+    expect(form.status.contains("c-form__status-text--success")).toBe(true);
+    expect(form.status.contains("c-form__status-text--error")).toBe(false);
+
+    showStatus(form as unknown as HTMLFormElement, "error");
+    expect(form.status.contains("c-form__status-text--error")).toBe(true);
+    expect(form.status.contains("c-form__status-text--success")).toBe(false);
   });
 });

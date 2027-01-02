@@ -38,15 +38,22 @@ NODE_ENV = "production"
 # e.g. SMTP_USER = "smtp-user"
 # e.g. SMTP_PASSWORD = "smtp-password"
 # e.g. AWS_SES_REGION = "us-east-1"
-EMAIL_DESTINATION = "form@jon.blue"
+EMAIL_DESTINATION = "contact@jon.blue"
 SMTP_USER = "smtp-user"
 SMTP_PASSWORD = "smtp-password"
 AWS_SES_REGION = "us-east-1"
 
-# Future secrets — email-gateway wiring (destination / SMTP / SES) lands in the build phase.
-# Documented slot; the real secret values are injected at build/deploy time via `wrangler secret put`
-# (e.g. wrangler secret put SMTP_PASSWORD).
+# The verified send address (private). Kept OUT of the repo — its literal value lives only in the
+# git-ignored .env and is injected at deploy time via `wrangler secret put EMAIL_SENDER "..."`
+# (accessed in the Worker as env.EMAIL_SENDER). See context/contact-form.md §8.
+# EMAIL_SENDER = "smtp-password"
 [secrets]
+
+# Cloudflare Email Sending API binding (Phase 7a). Exposes env.EMAIL.send() in the Worker so the
+# /api/contact endpoint delivers the submission as email. Future verified senders are added via the
+# Cloudflare dashboard (allowed_sender_addresses) — no code or config-file change.
+[[send_email]]
+name = "EMAIL"
 
 # Worker + Assets (Standalone Sites): static pages (/, /about, ...) served from dist/.
 # GET / (and other site routes) -> index.html (200); Worker handles only /api/contact.

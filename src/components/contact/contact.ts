@@ -28,13 +28,15 @@ export function mount(): HTMLElement {
   const inner = document.createElement("div");
   inner.classList.add("c-contact__inner");
 
-  // Form root carries the three state classes (Phase 6 JS toggles them; Worker is the source of truth).
+  // Form root carries the three state classes (JS toggles them; Worker is the source of truth).
   const form = document.createElement("form");
-  form.classList.add("c-form", "is-loading", "is-success", "is-error");
+  form.classList.add("c-form");
+  // Clear the state classes so the form loads in its base state (no dim, no success/error text).
+  form.classList.remove("is-loading", "is-success", "is-error");
   form.setAttribute("role", "form");
-  // TODO Phase 6: JS toggles is-loading/is-success/is-error; Worker is the source of truth.
+  // Phase 8: JS toggles is-loading/is-success/is-error; Worker is the source of truth.
 
-  // --- Fields (stacked labels; 2-col grid at desktop: Name|Email, Subject, Message) ---
+  // --- Fields (stacked labels; single column on all breakpoints: Name, Email, Phone, Message) ---
   const grid = document.createElement("div");
   grid.classList.add("c-form__fields");
 
@@ -52,12 +54,13 @@ export function mount(): HTMLElement {
     placeholder: "jane@example.com",
     name: "email",
   });
-  const subjectField = createField({
-    id: "contact-subject",
-    label: "Subject",
-    type: "text",
-    placeholder: "Project inquiry",
-    name: "subject",
+  const phoneField = createField({
+    id: "contact-phone",
+    label: "Phone",
+    type: "tel",
+    placeholder: "(555) 010-0000",
+    name: "phone",
+    required: false,
   });
   const messageField = createTextAreaField({
     id: "contact-message",
@@ -67,11 +70,12 @@ export function mount(): HTMLElement {
     rows: 5,
   });
 
-  grid.append(nameField, emailField, subjectField, messageField);
+  grid.append(nameField, emailField, phoneField, messageField);
   form.append(grid);
 
-  // --- Status region (Phase 6 flips is-success / is-error to reveal the right copy) ---
-  // Carries a loading indicator + success + error copies; CSS shows exactly one per state root.
+  // --- Status region (single dynamic status element; JS sets text + color class on response) ---
+  // Carries a loading indicator + a single status text element; CSS reveals it on is-success /
+  // is-error and hides it while is-loading. Role/aria-live stay on the parent live region.
   const status = document.createElement("div");
   status.classList.add("c-form__status");
   status.setAttribute("role", "status");
@@ -81,22 +85,15 @@ export function mount(): HTMLElement {
   loader.classList.add("c-form__status-loader");
   loader.setAttribute("aria-hidden", "true");
 
-  const statusMessage = document.createElement("p");
-  statusMessage.classList.add("c-form__status-text");
-  statusMessage.classList.add("c-form__status-text--success");
-  statusMessage.id = "contact-status-text";
-  statusMessage.setAttribute("aria-hidden", "true");
-  statusMessage.textContent = "Thanks! We'll be in touch.";
+  // Single dynamic status element: EMPTY on load. The JS layer sets textContent + a color
+  // modifier class (c-form__status-text--success / --error) on the submission response; CSS
+  // shows it on is-success / is-error and hides it while is-loading.
+  const statusText = document.createElement("p");
+  statusText.classList.add("c-form__status-text");
+  statusText.id = "contact-status-text";
+  statusText.setAttribute("aria-hidden", "true");
 
-  // Placeholder success region for is-error; hidden when the form is not in the error state.
-  const statusError = document.createElement("p");
-  statusError.classList.add("c-form__status-text");
-  statusError.classList.add("c-form__status-text--error");
-  statusError.id = "contact-status-error";
-  statusError.setAttribute("aria-hidden", "true");
-  statusError.textContent = "Something went wrong.";
-
-  status.append(loader, statusMessage, statusError);
+  status.append(loader, statusText);
   form.append(status);
 
   // --- Submit CTA (accent, text-on-accent) ---
@@ -124,6 +121,9 @@ interface FieldOpts {
   type: "text" | "email" | "tel";
   placeholder: string;
   name: string;
+  /** Whether to set `aria-required="true"` on the input. Defaults to `true` (Name/Email);
+   * Phone is optional, so it passes `required: false` to omit the attribute. */
+  required?: boolean;
 }
 
 /**
@@ -151,7 +151,8 @@ function createField(opts: FieldOpts): HTMLElement {
   input.placeholder = opts.placeholder;
   input.classList.add("c-input");
   input.setAttribute("min-height", "44px");
-  input.setAttribute("aria-required", "true");
+  // Phone is optional, so it omits `aria-required`; Name/Email (default) keep it.
+  if (opts.required !== false) input.setAttribute("aria-required", "true");
   input.setAttribute("aria-invalid", "false");
   input.setAttribute("aria-describedby", "contact-status");
 
@@ -177,12 +178,14 @@ export function attachFormSubmit(form: HTMLFormElement): void {
   if (add) {
     form.addEventListener("submit", (event: SubmitEvent) => {
       event.preventDefault();
-      const data: ContactInput = {
-        name: field(form, "contact-name"),
-        email: field(form, "contact-email"),
-        subject: field(form, "contact-subject"),
-        message: field(form, "contact-message"),
-      };
+      // Collect the four field values by their ids (NO #contact-subject; the Worker derives the
+      // subject). Phone is OPTIONAL: read its .value; include it only when trimmed & non-empty.
+      const name = field(form, "contact-name");
+      const email = field(form, "contact-email");
+      const message = field(form, "contact-message");
+      const data: ContactInput = { name, email, message };
+      const phone = field(form, "contact-phone").trim();
+      if (phone) data.phone = phone;
       submitContact(form, data);
     });
   }

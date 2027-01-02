@@ -46,8 +46,7 @@
   opacity: 0.6;
 }
 
-/* Fields grid: single column mobile, 2-col grid at the desktop breakpoint
- * (Name | Email on one row, Subject full-width, Message full-width). */
+/* Single column on ALL breakpoints (Phase 8: the 2-col desktop grid is removed). */
 .c-form__fields {
   display: grid;
   gap: var(--space-4);
@@ -125,6 +124,8 @@
 
 .c-form__status-text {
   margin: 0;
+  /* Shown only while a state (success/error) is active; hidden while is-loading. */
+  display: none;
 }
 
 /* Success copy */
@@ -147,9 +148,13 @@
   animation: contact-spin var(--transition-default) var(--easing) infinite;
 }
 
-/* Hidden by default; revealed when its state root is active. */
-.c-form__status-success,
-.c-form__status-error {
+/* Single dynamic status element: shown on a state root, hidden while loading. */
+.c-form.is-success .c-form__status-text,
+.c-form.is-error .c-form__status-text {
+  display: block;
+}
+
+.c-form.is-loading .c-form__status-text {
   display: none;
 }
 
@@ -189,52 +194,15 @@
   outline-offset: 2px;
 }
 
-/* is-loading: hide CTA text and show the spinner; is-success: show success, hide the rest. */
+/* is-loading: hide the CTA (button visible in base state); shown only while in flight. */
 .c-form.is-loading .c-form__cta {
   visibility: hidden;
-}
-
-.c-form.is-loading .c-form__status-success,
-.c-form.is-loading .c-form__status-error {
-  display: none;
-}
-
-.c-form.is-success .c-form__status-loader {
-  display: none;
-}
-
-.c-form.is-success .c-form__status-success {
-  display: flex;
-}
-
-.c-form.is-error .c-form__status-loader {
-  display: none;
-}
-
-.c-form.is-error .c-form__status-success {
-  display: none;
-}
-
-.c-form.is-error .c-form__status-error {
-  display: block;
 }
 
 /* ----------------------------------------------------------------- grid up */
 @media (min-width: 48rem) {
   .c-contact {
     padding: var(--space-8) var(--space-9);
-  }
-
-  .c-form__fields {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Subject + Message span the full width on the two-column grid. */
-@media (min-width: 48rem) {
-  .c-field:first-child,
-  .c-field:nth-child(2) {
-    grid-column: auto;
   }
 }
 

@@ -16,6 +16,12 @@ class MiniClassList extends Array<string> {
   add(...classes: string[]) {
     for (const c of classes) if (!this.includes(c)) this.push(c);
   }
+  remove(...classes: string[]) {
+    for (const c of classes) {
+      const i = this.indexOf(c);
+      if (i !== -1) this.splice(i, 1);
+    }
+  }
 }
 
 interface MiniNode {
@@ -157,15 +163,16 @@ describe("mount — section root", () => {
     expect(section.classList).toContain("c-contact");
   });
 
-  it("carries the three form-state classes on the <form> root", () => {
+  it("starts in the BASE state (no is-* state active → button visible)", () => {
     const section = mount();
     const form = collect(section as MiniNode, "form").find(
       (c) => c.tagName === "FORM",
     );
     expect(form).toBeDefined();
-    expect(form!.classList).toContain("is-loading");
-    expect(form!.classList).toContain("is-success");
-    expect(form!.classList).toContain("is-error");
+    // The is-* classes are seeded + then cleared on mount, so none are active at base render.
+    expect(form!.classList).not.toContain("is-loading");
+    expect(form!.classList).not.toContain("is-success");
+    expect(form!.classList).not.toContain("is-error");
   });
 });
 
@@ -181,7 +188,7 @@ describe("mount — heading", () => {
 });
 
 describe("mount — fields", () => {
-  it("emits Name, Email, Subject, Message fields (stacked labels + controls)", () => {
+  it("emits Name, Email, Phone, Message fields (NO Subject) — 4 fields (stacked labels + controls)", () => {
     const section = mount();
     const fields = collect(section as MiniNode, ".c-field");
     const controls = fields.flatMap((f) =>
@@ -199,15 +206,52 @@ describe("mount — fields", () => {
     expect(controls.some((c) => c.tagName === "TEXTAREA")).toBe(true);
   });
 
-  it("labels each field (stacked label above its control)", () => {
+  it("labels each field (stacked label above its control): Name | Email | Phone | Message", () => {
     const section = mount();
     const labels = collect(section as MiniNode, ".c-field__label");
     expect(labels.length).toBe(4);
     const allText = labels.map((l) => l.textContent).join("|");
     expect(allText).toContain("Name");
     expect(allText).toContain("Email");
-    expect(allText).toContain("Subject");
+    expect(allText).toContain("Phone");
     expect(allText).toContain("Message");
+    expect(allText).not.toContain("Subject");
+  });
+
+  it("emits a tel #contact-phone field with placeholder (555) 010-0000", () => {
+    const section = mount();
+    const fields = collect(section as MiniNode, ".c-field");
+    const phoneInput = fields
+      .flatMap((f) => f.children)
+      .find(
+        (c) => c.tagName === "INPUT" && c.attributes.id === "contact-phone",
+      );
+    expect(phoneInput).toBeDefined();
+    expect((phoneInput as unknown as { type: string }).type).toBe("tel");
+    expect((phoneInput as unknown as { placeholder: string }).placeholder).toBe(
+      "(555) 010-0000",
+    );
+    // Phone is OPTIONAL → no aria-required on it.
+    expect(phoneInput!.getAttribute("aria-required")).toBeNull();
+  });
+
+  it("marks Name, Email, Message as aria-required (Phone is NOT)", () => {
+    const section = mount();
+    const fields = collect(section as MiniNode, ".c-field");
+    const byId = (id: string) =>
+      fields
+        .flatMap((f) => f.children)
+        .find(
+          (c) =>
+            (c.tagName === "INPUT" || c.tagName === "TEXTAREA") &&
+            c.attributes.id === id,
+        );
+    expect(byId("contact-name")!.getAttribute("aria-required")).toBe("true");
+    expect(byId("contact-email")!.getAttribute("aria-required")).toBe("true");
+    // Message is REQUIRED → it keeps `aria-required="true"` like Name/Email.
+    expect(byId("contact-message")!.getAttribute("aria-required")).toBe("true");
+    // Phone is OPTIONAL → no aria-required on it.
+    expect(byId("contact-phone")!.getAttribute("aria-required")).toBeNull();
   });
 });
 
@@ -221,22 +265,23 @@ describe("mount — submit CTA + status", () => {
     expect(btn!.textContent).toBe("Send Message");
   });
 
-  it("pre-marks the success and error status regions", () => {
+  it("has a SINGLE empty dynamic status element (#contact-status-text empty on load)", () => {
     const section = mount();
     const status = collect(section as MiniNode, ".c-form__status");
-    const success = collect(
-      section as MiniNode,
-      ".c-form__status-text--success",
-    );
-    const error = collect(section as MiniNode, ".c-form__status-text--error");
     expect(status.length).toBeGreaterThanOrEqual(1);
-    expect(success.length).toBeGreaterThanOrEqual(1);
-    expect(error.length).toBeGreaterThanOrEqual(1);
+    const statusText = collect(section as MiniNode, "#contact-status-text");
+    // exactly one single dynamic status element
+    expect(statusText.length).toBe(1);
+    expect(statusText[0].textContent).toBe("");
+    // the old duplicated success/error text elements are removed
+    expect(collect(section as MiniNode, "#contact-status-error").length).toBe(
+      0,
+    );
   });
 });
 
 describe("mount — a11y hooks", () => {
-  it("gives inputs an aria-required hook and ≥44px (min-height) targets", () => {
+  it("gives required inputs an aria-required hook and ≥44px (min-height) targets", () => {
     const section = mount();
     const fields = collect(section as MiniNode, ".c-field");
     const controls = fields.flatMap((f) =>
@@ -245,8 +290,17 @@ describe("mount — a11y hooks", () => {
       ),
     );
     expect(controls.length).toBe(4);
+    // Name, Email + Message are required → each keeps aria-required="true"; Phone is optional.
+    const byId = (id: string) =>
+      controls.find(
+        (c) =>
+          (c.tagName === "INPUT" || c.tagName === "TEXTAREA") &&
+          c.attributes.id === id,
+      );
+    expect(byId("contact-name")?.getAttribute("aria-required")).toBe("true");
+    expect(byId("contact-email")?.getAttribute("aria-required")).toBe("true");
+    expect(byId("contact-message")?.getAttribute("aria-required")).toBe("true");
     for (const input of controls) {
-      expect(input.getAttribute("aria-required")).toBe("true");
       expect(input.getAttribute("aria-invalid")).toBe("false");
       expect(input.getAttribute("min-height")).toBe("44px");
     }
