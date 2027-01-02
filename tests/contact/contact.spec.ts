@@ -235,15 +235,22 @@ describe("mount — fields", () => {
     expect(phoneInput!.getAttribute("aria-required")).toBeNull();
   });
 
-  it("marks Name and Email as aria-required (Phone is NOT)", () => {
+  it("marks Name, Email, Message as aria-required (Phone is NOT)", () => {
     const section = mount();
     const fields = collect(section as MiniNode, ".c-field");
     const byId = (id: string) =>
       fields
         .flatMap((f) => f.children)
-        .find((c) => c.tagName === "INPUT" && c.attributes.id === id);
+        .find(
+          (c) =>
+            (c.tagName === "INPUT" || c.tagName === "TEXTAREA") &&
+            c.attributes.id === id,
+        );
     expect(byId("contact-name")!.getAttribute("aria-required")).toBe("true");
     expect(byId("contact-email")!.getAttribute("aria-required")).toBe("true");
+    // Message is REQUIRED → it keeps `aria-required="true"` like Name/Email.
+    expect(byId("contact-message")!.getAttribute("aria-required")).toBe("true");
+    // Phone is OPTIONAL → no aria-required on it.
     expect(byId("contact-phone")!.getAttribute("aria-required")).toBeNull();
   });
 });
@@ -283,6 +290,16 @@ describe("mount — a11y hooks", () => {
       ),
     );
     expect(controls.length).toBe(4);
+    // Name, Email + Message are required → each keeps aria-required="true"; Phone is optional.
+    const byId = (id: string) =>
+      controls.find(
+        (c) =>
+          (c.tagName === "INPUT" || c.tagName === "TEXTAREA") &&
+          c.attributes.id === id,
+      );
+    expect(byId("contact-name")?.getAttribute("aria-required")).toBe("true");
+    expect(byId("contact-email")?.getAttribute("aria-required")).toBe("true");
+    expect(byId("contact-message")?.getAttribute("aria-required")).toBe("true");
     for (const input of controls) {
       expect(input.getAttribute("aria-invalid")).toBe("false");
       expect(input.getAttribute("min-height")).toBe("44px");
